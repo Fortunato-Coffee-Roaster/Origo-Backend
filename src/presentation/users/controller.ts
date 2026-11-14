@@ -3,7 +3,7 @@ import { AuthUser } from './../../domain/usecases/user/auth-user';
 import { Request, Response } from 'express';
 import { UserRepository } from '../../domain/repository/user.repository';
 import { CreateUser } from '../../domain/usecases/user/create-user';
-import { CreateUserDto } from '../../domain/dtos/user/create';
+import { CreateUserDto, CreateUserClienteDto, CreateUserStaffDto, CreateUserAdminDto } from '../../domain/dtos/user/create';
 import { GetUserById } from '../../domain/usecases/user/get-user';
 
 import { UpdateUser } from '../../domain/usecases/user/update-user';
@@ -46,6 +46,41 @@ export class UserController {
     }
     new CreateUser(this.userRepository)
       .execute(createUserDto!)
+      .then(user => res.json(user))
+      .catch(error => this.handleError(res, error));
+  }
+
+  // Un endpoint por tipo: el body no lleva `tipo`, lo fija el DTO.
+  // En CLIENTE el password es opcional (ver CreateUser).
+  public createUserCliente = async (req: Request, res: Response) => {
+    const [error, dto] = CreateUserClienteDto.create(req.body);
+    if (error) {
+      return res.status(400).json({ error });
+    }
+    new CreateUser(this.userRepository)
+      .execute(dto!)
+      .then(user => res.json(user))
+      .catch(error => this.handleError(res, error));
+  }
+
+  public createUserStaff = async (req: Request, res: Response) => {
+    const [error, dto] = CreateUserStaffDto.create(req.body);
+    if (error) {
+      return res.status(400).json({ error });
+    }
+    new CreateUser(this.userRepository)
+      .execute(dto!)
+      .then(user => res.json(user))
+      .catch(error => this.handleError(res, error));
+  }
+
+  public createUserAdmin = async (req: Request, res: Response) => {
+    const [error, dto] = CreateUserAdminDto.create(req.body);
+    if (error) {
+      return res.status(400).json({ error });
+    }
+    new CreateUser(this.userRepository)
+      .execute(dto!)
       .then(user => res.json(user))
       .catch(error => this.handleError(res, error));
   }

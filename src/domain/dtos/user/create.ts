@@ -18,7 +18,8 @@ interface CreateUserBase {
     fecha_nacimiento: Date | null;
     numero_telefono: string;
     tipo: TipoUser;
-    password: string;
+    // null solo en CLIENTE: lo crea un admin y el cliente define su clave después.
+    password: string | null;
 }
 
 // DTO base. CreateUserDto.create(body) devuelve el DTO del tipo que venga en
@@ -31,7 +32,7 @@ export abstract class CreateUserDto {
     public readonly fecha_nacimiento: Date | null;
     public readonly numero_telefono: string;
     public readonly tipo: TipoUser;
-    public readonly password: string;
+    public readonly password: string | null;
 
     protected constructor(base: CreateUserBase) {
         this.nombre = base.nombre;
@@ -59,7 +60,8 @@ export abstract class CreateUserDto {
     }
 
     static create(props: { [key: string]: any }): [string?, CreateUserDto?] {
-        const [error, base] = CreateUserDto.baseFromProps(props);
+        // passwordOpcional aquí; cada DTO de tipo vuelve a validar con su regla.
+        const [error, base] = CreateUserDto.baseFromProps(props, true);
         if (error || !base) return [error, undefined];
 
         switch (base.tipo) {
@@ -70,7 +72,8 @@ export abstract class CreateUserDto {
     }
 
     // Valida los campos comunes. `tipo` acepta "cliente" o "CLIENTE".
-    protected static baseFromProps(props: { [key: string]: any }): [string?, CreateUserBase?] {
+    // passwordOpcional: true solo para CLIENTE.
+    protected static baseFromProps(props: { [key: string]: any }, passwordOpcional = false): [string?, CreateUserBase?] {
         const {
             nombre,
             email,
@@ -85,7 +88,7 @@ export abstract class CreateUserDto {
         if (!nombre) return ['nombre property is required', undefined];
         if (!email) return ['email property is required', undefined];
         if (!tipo) return ['tipo property is required', undefined];
-        if (!password) return ['password property is required', undefined];
+        if (!password && !passwordOpcional) return ['password property is required', undefined];
 
         const tipoNormalizado = String(tipo).toUpperCase() as TipoUser;
         if (!Object.values(TipoUser).includes(tipoNormalizado)) {
@@ -102,7 +105,7 @@ export abstract class CreateUserDto {
             fecha_nacimiento: newFecha,
             numero_telefono,
             tipo: tipoNormalizado,
-            password,
+            password: password || null,
         }];
     }
 }
@@ -128,7 +131,7 @@ export class CreateUserClienteDto extends CreateUserDto {
     }
 
     static create(props: { [key: string]: any }): [string?, CreateUserClienteDto?] {
-        const [error, base] = CreateUserDto.baseFromProps({ ...props, tipo: TipoUser.CLIENTE });
+        const [error, base] = CreateUserDto.baseFromProps({ ...props, tipo: TipoUser.CLIENTE }, true);
         if (error || !base) return [error, undefined];
 
         if (CAMPOS_STAFF.some(campo => tieneValor(props[campo]))) return [ERROR_CAMPOS_STAFF, undefined];

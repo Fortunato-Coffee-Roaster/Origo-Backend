@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import { UserRepository } from "../../repository/user.repository";
 import { CreateUserDto } from '../../dtos/user/create';
 import { Encryption } from "../../../config/bcrypt";
@@ -13,7 +14,10 @@ export class CreateUser implements CreateUserUseCase {
     ){}
 
     async execute( createUserDto: CreateUserDto): Promise<UserEntity> {
-        const hashedPassword = await Encryption.hashPassword(createUserDto.password);
+        // Sin password (solo CLIENTE): se guarda el hash de una clave aleatoria que nadie
+        // conoce. El cliente define la suya con forgot/reset-password o la asigna un admin.
+        const password = createUserDto.password ?? randomBytes(32).toString('hex');
+        const hashedPassword = await Encryption.hashPassword(password);
         const [,dto] = CreateUserDto.create({
             ...createUserDto,
             password: hashedPassword

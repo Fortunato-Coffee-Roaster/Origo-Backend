@@ -30,7 +30,10 @@ export class UserDataSourceImpl implements UserDataSource {
 
   // Crea la fila de User y la de su tabla hija en una sola operación.
   async createUser(createUserDto: CreateUserDto): Promise<UserEntity> {
-    const data: Prisma.UserCreateInput = { ...createUserDto.values };
+    // El use case CreateUser siempre llega con el password ya hasheado.
+    const { password } = createUserDto;
+    if (!password) throw new Error('password property is required');
+    const data: Prisma.UserCreateInput = { ...createUserDto.values, password };
 
     if (createUserDto instanceof CreateUserClienteDto) {
       data.cliente = { create: createUserDto.clienteValues };
