@@ -23,6 +23,7 @@ import { InventarioInsumoDataSourceImpl } from "../../../infrastructure/datasour
 import { InventarioBolsaDataSourceImpl } from "../../../infrastructure/datasources/inventario-bolsa.datasource.impl";
 
 import { authMiddleware } from "../../../infrastructure/middlewares/auth.middleware";
+import { checkPermission } from "../../../infrastructure/middlewares/permission.middleware";
 import { LoteTostadoRepositoryImpl } from "../../../infrastructure/repositories/loteTostado.repository.impl";
 import { LoteTostadoDataSourceImpl } from "../../../infrastructure/datasources/loteTostado.datasource.impl";
 import { LoteRepositoryImpl } from "../../../infrastructure/repositories/lote.repository.impl";
@@ -85,17 +86,25 @@ export class AlmacenRoutes {
       loteRepository,
     );
 
+    // --- Permisos ---
+    const leer = [authMiddleware, checkPermission("inventario.almacenes.read")];
+    const crear = [authMiddleware, checkPermission("inventario.almacenes.create")];
+    const editar = [authMiddleware, checkPermission("inventario.almacenes.update")];
+    const eliminar = [authMiddleware, checkPermission("inventario.almacenes.delete")];
+    const ajustar = [authMiddleware, checkPermission("inventario.stock.adjust")];
+    const trasladar = [authMiddleware, checkPermission("inventario.stock.transfer")];
+
     // ---- Query routes (específicas primero) ----
-    router.get("/activos", controller.getAlmacenesActivos);
-    router.post("/ajustar-stock", authMiddleware, controller.ajustarStock);
-    router.post("/trasladar-stock", authMiddleware, controller.trasladarStock);
+    router.get("/activos", ...leer, controller.getAlmacenesActivos);
+    router.post("/ajustar-stock", ...ajustar, controller.ajustarStock);
+    router.post("/trasladar-stock", ...trasladar, controller.trasladarStock);
 
     // ---- CRUD ----
-    router.post("/", controller.createAlmacen);
-    router.get("/", controller.getAllAlmacenes);
-    router.get("/:id_almacen", controller.getAlmacenById);
-    router.patch("/:id_almacen", controller.updateAlmacen);
-    router.delete("/:id_almacen", controller.deleteAlmacen);
+    router.post("/", ...crear, controller.createAlmacen);
+    router.get("/", ...leer, controller.getAllAlmacenes);
+    router.get("/:id_almacen", ...leer, controller.getAlmacenById);
+    router.patch("/:id_almacen", ...editar, controller.updateAlmacen);
+    router.delete("/:id_almacen", ...eliminar, controller.deleteAlmacen);
 
     return router;
   }

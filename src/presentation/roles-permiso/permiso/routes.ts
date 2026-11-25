@@ -2,6 +2,8 @@ import { Router } from "express";
 import { PermisoController } from "./controller";
 import { PermisoDataSourceImpl } from "../../../infrastructure/datasources/permiso.datasource.impl";
 import { PermisoRepositoryImpl } from "../../../infrastructure/repositories/permiso.repository.impl";
+import { authMiddleware } from "../../../infrastructure/middlewares/auth.middleware";
+import { checkPermission } from "../../../infrastructure/middlewares/permission.middleware";
 
 export class PermisoRoutes {
     static get routes() {
@@ -11,9 +13,11 @@ export class PermisoRoutes {
         const repository = new PermisoRepositoryImpl(datasource);
         const controller = new PermisoController(repository);
 
-        router.post("/", controller.createPermiso);
-        router.get("/", controller.getAllPermisos);
-        router.put("/:id", controller.updatePermiso);
+        const configurar = [authMiddleware, checkPermission("usuarios.roles.config")];
+
+        router.post("/", ...configurar, controller.createPermiso);
+        router.get("/", ...configurar, controller.getAllPermisos);
+        router.put("/:id", ...configurar, controller.updatePermiso);
 
         return router;
     }
