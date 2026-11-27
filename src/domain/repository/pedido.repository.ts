@@ -2,6 +2,15 @@ import { CreatePedidoDto } from "../dtos/pedido/create";
 import { UpdatePedidoDto } from "../dtos/pedido/update";
 import { PedidoConLoteEntity, PedidoEntity } from "../entities/pedido.entity";
 
+// Campos de facturación que se pueden escribir con updateFacturacion().
+export interface DatosFacturacionPedido {
+    requiere_factura: boolean;
+    facturado: boolean;
+    fecha_facturacion: Date | null;
+    numero_comprobante: string | null;
+    facturado_por_id: string | null;
+}
+
 export abstract class PedidoRepository {
     abstract createPedido(createPedidoDto: CreatePedidoDto): Promise<PedidoEntity>;
     abstract getPedidoById(id: string): Promise<PedidoEntity | null>;
@@ -17,7 +26,7 @@ export abstract class PedidoRepository {
     abstract getPedidosByLote(id_lote: string): Promise<PedidoEntity[]>;
     abstract getLotesCreados(): Promise<string[]>;
     abstract getLotesTostadoCreados(): Promise<string[]>;
-    abstract setFacturado(state: boolean, id_pedido: string): Promise<PedidoEntity>;
+    abstract updateFacturacion(id_pedido: string, datos: Partial<DatosFacturacionPedido>): Promise<PedidoEntity>;
     abstract getPedidosByRango(desde: Date, hasta: Date): Promise<PedidoEntity[]>
     abstract getPedidosConLote(): Promise<PedidoConLoteEntity[]>;
     abstract getPedidoConLote(id: string): Promise<PedidoConLoteEntity>;

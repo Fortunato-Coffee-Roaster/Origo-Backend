@@ -42,6 +42,11 @@ export class UpdatePedido implements UpdatePedidoUseCase {
     if (!pedido || pedido.eliminado) throw new Error('El pedido no existe o fue eliminado');
     if (pedido.estado_pedido === 'Completado') throw new Error('No se puede modificar un pedido completado');
 
+    if (updateDto.requiere_factura !== undefined) {
+      if (pedido.owned_by_store && updateDto.requiere_factura) throw new Error('Un pedido de la tienda no se factura');
+      if (pedido.facturado) throw new Error('El pedido ya está facturado: desfactúralo antes de cambiar requiere_factura');
+    }
+
 
     if (pedido.tipo_pedido === 'Venta Verde') {
 

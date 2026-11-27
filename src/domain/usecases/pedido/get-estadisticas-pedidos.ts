@@ -62,9 +62,10 @@ export class GetEstadisticasPedidos implements GetEstadisticasPedidosUseCase {
     const completados = pedidos.filter(p => p.estado_pedido === 'Completado');
     const pendientes = pedidos.filter(p => p.estado_pedido !== 'Completado');
 
-    // Facturación solo tiene sentido sobre pedidos de clientes reales
+    // Facturación solo tiene sentido sobre pedidos de clientes reales.
+    // noFacturados = pendientes de facturar: solo los que requieren factura.
     const facturados = clientePedidos.filter(p => p.facturado === true);
-    const noFacturados = clientePedidos.filter(p => !p.facturado);
+    const noFacturados = clientePedidos.filter(p => p.requiere_factura === true && !p.facturado);
 
     const cantidadTotal = pedidos.reduce((sum, p) => sum + (p.cantidad ?? 0), 0);
 

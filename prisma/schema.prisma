@@ -34,6 +34,7 @@ model User {
   cambios                   Cambios[]
   pedidosCreados            Pedido[]                   @relation("PedidoCreadoPor")
   pedidosCompletados        Pedido[]                   @relation("PedidoCompletadoPor")
+  pedidosFacturados         Pedido[]                   @relation("PedidoFacturadoPor")
   paquetesCreados           Paquete[]                  @relation("PaqueteCreadoPor")
   paquetesPreparados        Paquete[]                  @relation("PaquetePreparadoPor")
   enviosRegistrados         Envio[]                    @relation("EnvioRegistradoPor")
@@ -667,7 +668,12 @@ model Pedido {
   pesos_g              Float[]
   fecha_tueste         DateTime?
   tostadora            String?
-  facturado            Boolean?
+  // Facturación: requiere_factura = el cliente la pidió; facturado = ya se emitió.
+  requiere_factura     Boolean   @default(false)
+  facturado            Boolean   @default(false)
+  fecha_facturacion    DateTime?
+  numero_comprobante   String?
+  facturado_por_id     String?
   creado_por_id        String?
   completado_por_id    String?
   fecha_completado     DateTime?
@@ -679,6 +685,8 @@ model Pedido {
   creadoPor          User?               @relation("PedidoCreadoPor", fields: [creado_por_id], references: [id_user])
   // Relación con Usuario como quien lo completó
   completadoPor      User?               @relation("PedidoCompletadoPor", fields: [completado_por_id], references: [id_user])
+  // Relación con Usuario como quien lo facturó
+  facturadoPor       User?               @relation("PedidoFacturadoPor", fields: [facturado_por_id], references: [id_user])
   // Relación con lote original
   lote               Lote?               @relation("LoteOrigen", fields: [id_lote], references: [id_lote])
   // Relación con lote creado

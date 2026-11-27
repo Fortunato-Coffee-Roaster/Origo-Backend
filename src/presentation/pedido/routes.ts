@@ -29,6 +29,7 @@ import { AnalisisDefectosRespositoryImpl } from '../../infrastructure/repositori
 import { LoteAnalisisDataSourceImpl } from '../../infrastructure/datasources/lote-analisis.datasource.impl';
 import PedidoRepositoryImpl from '../../infrastructure/repositories/pedido.repository.impl';
 import { DuplicateLote } from '../../domain/usecases/lote/lote/duplicar-lote';
+import { checkPermission } from "../../infrastructure/middlewares/permission.middleware";
 import { authMiddleware } from '../../infrastructure/middlewares/auth.middleware';
 import { LoteTostadoDataSourceImpl } from '../../infrastructure/datasources/loteTostado.datasource.impl';
 import { LoteTostadoRepositoryImpl } from '../../infrastructure/repositories/loteTostado.repository.impl';
@@ -214,7 +215,10 @@ export class PedidoRoutes {
         router.get('/user/:id', authMiddleware, controller.getPedidosByUserId);
 
         router.put('/completar/:id', authMiddleware, controller.completarPedido);
-        router.put('/facturar/:id_pedido', authMiddleware, controller.SetPedidoFacturado);
+        // Facturación (#19)
+        router.put('/:id/facturar', authMiddleware, checkPermission('pedidos.facturar'), controller.facturarPedido);
+        router.put('/:id/desfacturar', authMiddleware, checkPermission('pedidos.desfacturar'), controller.desfacturarPedido);
+        router.put('/:id/requiere-factura', authMiddleware, checkPermission('pedidos.facturar'), controller.setRequiereFactura);
 
         router.post('/', authMiddleware, controller.createPedido);
         router.get('/', authMiddleware, controller.getAllPedidos);

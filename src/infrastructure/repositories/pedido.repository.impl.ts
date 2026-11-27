@@ -2,7 +2,7 @@ import { PedidoDatasource } from '../../domain/datasources/pedido.datasource';
 import { CreatePedidoDto } from '../../domain/dtos/pedido/create';
 import { UpdatePedidoDto } from '../../domain/dtos/pedido/update';
 import { PedidoConLoteEntity, PedidoEntity } from '../../domain/entities/pedido.entity';
-import { PedidoRepository } from '../../domain/repository/pedido.repository';
+import { DatosFacturacionPedido, PedidoRepository } from '../../domain/repository/pedido.repository';
 
 
 export default class PedidoRepositoryImpl implements PedidoRepository {
@@ -54,8 +54,8 @@ export default class PedidoRepositoryImpl implements PedidoRepository {
     getLotesTostadoCreados(): Promise<string[]> {
         return this.pedidoDataSource.getLotesTostadoCreados();
     }
-    setFacturado(state: boolean, id_pedido: string): Promise<PedidoEntity> {
-        return this.pedidoDataSource.setFacturado(state, id_pedido);
+    updateFacturacion(id_pedido: string, datos: Partial<DatosFacturacionPedido>): Promise<PedidoEntity> {
+        return this.pedidoDataSource.updateFacturacion(id_pedido, datos);
     }
     async getPedidosConLote(): Promise<PedidoConLoteEntity[]> {
         return this.pedidoDataSource.getPedidosConLote();

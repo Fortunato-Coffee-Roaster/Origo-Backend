@@ -26,6 +26,10 @@ export class PedidoEntity {
         public fecha_completado?: Date,
         public id_lote_destino?: string | null,
         public usuario_nombre?: string | null,
+        public requiere_factura?: boolean,
+        public fecha_facturacion?: Date | null,
+        public numero_comprobante?: string | null,
+        public facturado_por_id?: string | null,
     ) { }
 
     static fromObject(obj: { [key: string]: any }): PedidoEntity {
@@ -34,7 +38,8 @@ export class PedidoEntity {
             id_user, owned_by_store, eliminado, facturado, id_lote, id_nuevoLote,
             id_nuevoLote_tostado, id_almacen, comentario, pesos_g, fecha_tueste,
             tostadora, id_lote_tostado, id_producto, creado_por_id,
-            completado_por_id, fecha_completado, id_lote_destino, usuario_nombre
+            completado_por_id, fecha_completado, id_lote_destino, usuario_nombre,
+            requiere_factura, fecha_facturacion, numero_comprobante, facturado_por_id
         } = obj;
 
         if (!tipo_pedido) throw new Error('tipo_pedido is required');
@@ -54,7 +59,8 @@ export class PedidoEntity {
             !!owned_by_store, eliminado, id_user, facturado, id_lote, id_nuevoLote,
             id_nuevoLote_tostado, id_almacen, comentario, pesos_g, fecha_tueste,
             tostadora, id_lote_tostado, id_producto, creado_por_id,
-            completado_por_id, fecha_completado, id_lote_destino, usuario_nombre
+            completado_por_id, fecha_completado, id_lote_destino, usuario_nombre,
+            !!requiere_factura, fecha_facturacion, numero_comprobante, facturado_por_id
         );
     }
 }
@@ -72,7 +78,8 @@ export class PedidoConLoteEntity extends PedidoEntity {
             pedido.comentario, pedido.pesos_g, pedido.fecha_tueste, pedido.tostadora,
             pedido.id_lote_tostado, pedido.id_producto, pedido.creado_por_id,
             pedido.completado_por_id, pedido.fecha_completado, pedido.id_lote_destino,
-            pedido.usuario_nombre
+            pedido.usuario_nombre, pedido.requiere_factura, pedido.fecha_facturacion,
+            pedido.numero_comprobante, pedido.facturado_por_id
         );
     }
 
@@ -81,4 +88,21 @@ export class PedidoConLoteEntity extends PedidoEntity {
         const lote = obj.lote ? LoteEntity.fromObject(obj.lote) : null;
         return new PedidoConLoteEntity(pedido, lote);
     }
+}
+
+// Estado de facturación de un pedido, calculado a partir de sus campos.
+// ES_NUESTRO  = pedido de la tienda (nunca se factura).
+// FACTURADO   = la factura ya se emitió.
+// PENDIENTE   = el cliente pidió factura y aún no se emite.
+// NO_REQUIERE = el cliente no pidió factura.
+export const ESTADOS_FACTURACION = ['ES_NUESTRO', 'NO_REQUIERE', 'PENDIENTE', 'FACTURADO'] as const;
+export type EstadoFacturacion = typeof ESTADOS_FACTURACION[number];
+
+export function estadoFacturacion(
+    pedido: Pick<PedidoEntity, 'owned_by_store' | 'requiere_factura' | 'facturado'>
+): EstadoFacturacion {
+    if (pedido.owned_by_store) return 'ES_NUESTRO';
+    if (pedido.facturado) return 'FACTURADO';
+    if (pedido.requiere_factura) return 'PENDIENTE';
+    return 'NO_REQUIERE';
 }

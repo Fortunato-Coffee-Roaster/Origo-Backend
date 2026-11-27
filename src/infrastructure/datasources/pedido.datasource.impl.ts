@@ -1,3 +1,4 @@
+import { DatosFacturacionPedido } from "../../domain/repository/pedido.repository";
 
 import { PedidoConLoteEntity, PedidoEntity } from "../../domain/entities/pedido.entity";
 import { CreatePedidoDto } from '../../domain/dtos/pedido/create';
@@ -226,15 +227,11 @@ export class PedidoDataSourceImpl implements PedidoDatasource {
         return registros.map(r => r.id_nuevoLote_tostado).filter((id): id is string => id !== null);
     }
 
-    async setFacturado(state: boolean, id_pedido: string): Promise<PedidoEntity> {
+    async updateFacturacion(id_pedido: string, datos: Partial<DatosFacturacionPedido>): Promise<PedidoEntity> {
         const pedido = await prisma.pedido.update({
-            where: {
-                id_pedido: id_pedido
-            },
-            data: {
-                facturado: state
-            }
-        })
+            where: { id_pedido },
+            data: datos,
+        });
         return PedidoEntity.fromObject(pedido);
     }
 

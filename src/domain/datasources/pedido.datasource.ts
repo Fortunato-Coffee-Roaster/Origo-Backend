@@ -1,3 +1,4 @@
+import { DatosFacturacionPedido } from "../repository/pedido.repository";
 import { GetPedidosOrdenTueste } from './../usecases/pedido/get-pedidos-tueste';
 import { CreatePedidoDto } from "../dtos/pedido/create";
 import { UpdatePedidoDto } from "../dtos/pedido/update";
@@ -18,7 +19,7 @@ export abstract class PedidoDatasource {
     abstract getPedidosByLote(id_lote: string): Promise<PedidoEntity[]>;
     abstract getLotesCreados(): Promise<string[]>;
     abstract getLotesTostadoCreados(): Promise<string[]>;
-    abstract setFacturado(state: boolean, id_pedido: string): Promise<PedidoEntity>;
+    abstract updateFacturacion(id_pedido: string, datos: Partial<DatosFacturacionPedido>): Promise<PedidoEntity>;
     abstract getPedidosByRango(desde: Date, hasta: Date): Promise<PedidoEntity[]>
 
     abstract getPedidosConLote(): Promise<PedidoConLoteEntity[]>;

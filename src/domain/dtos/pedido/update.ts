@@ -15,7 +15,7 @@ export class UpdatePedidoDto {
     public readonly fecha_tueste?: Date,
     public readonly molienda?: string,
     public readonly gramaje?: number,
-    public readonly facturado?: boolean,
+    public readonly requiere_factura?: boolean,
     public readonly id_lote_destino?: string | null,
   ) { }
 
@@ -34,7 +34,8 @@ export class UpdatePedidoDto {
     if (this.fecha_tueste) returnObj.fecha_tueste = this.fecha_tueste;
     if (this.molienda) returnObj.molienda = this.molienda;
     if (this.gramaje) returnObj.gramaje = this.gramaje;
-    if (this.facturado !== undefined) returnObj.facturado = this.facturado;
+    // `facturado` no se edita aquí: solo con PUT /pedido/:id/facturar y /desfacturar.
+    if (this.requiere_factura !== undefined) returnObj.requiere_factura = this.requiere_factura;
     if (this.id_lote_destino !== undefined) returnObj.id_lote_destino = this.id_lote_destino;
 
 
@@ -58,9 +59,12 @@ export class UpdatePedidoDto {
       fecha_tueste,
       molienda,
       gramaje,
-      facturado,
+      requiere_factura,
       id_lote_destino,
     } = props;
+
+    if (requiere_factura !== undefined && typeof requiere_factura !== 'boolean')
+      return ['requiere_factura debe ser true o false', undefined];
 
     const fechaTuesteDate = fecha_tueste ? new Date(fecha_tueste) : undefined;
 
@@ -82,7 +86,7 @@ export class UpdatePedidoDto {
         fechaTuesteDate,
         molienda,
         gramaje,
-        facturado,
+        requiere_factura,
         id_lote_destino,
       ),
     ];

@@ -5,7 +5,7 @@ export class CreatePedidoDto {
         public readonly owned_by_store: boolean,
         public readonly id_user?: string,
         public readonly comentario?: string,
-        public readonly facturado?: boolean,
+        public readonly requiere_factura?: boolean,
         public readonly id_lote?: string,
         public readonly id_nuevoLote?: string,
         public readonly id_nuevoLote_tostado?: string,
@@ -25,7 +25,7 @@ export class CreatePedidoDto {
             id_user,
             owned_by_store,
             comentario,
-            facturado,
+            requiere_factura,
             id_lote,
             id_nuevoLote,
             id_nuevoLote_tostado,
@@ -65,6 +65,9 @@ export class CreatePedidoDto {
         if (['Venta Verde', 'Tostado Verde', 'Orden Tueste'].includes(tipo_pedido) && !id_almacen)
             return ['El ID del almacén es requerido para este tipo de pedido', undefined];
 
+        if (requiere_factura !== undefined && typeof requiere_factura !== 'boolean')
+            return ['requiere_factura debe ser true o false', undefined];
+
         const fechaTuesteDate = fecha_tueste ? new Date(fecha_tueste) : undefined;
 
         const dto = new CreatePedidoDto(
@@ -73,7 +76,9 @@ export class CreatePedidoDto {
             esOwnedByStore,
             esOwnedByStore ? undefined : id_user,
             comentario,
-            facturado,
+            // Un pedido de tienda nunca se factura. `facturado` no se acepta al crear:
+            // solo se cambia con PUT /pedido/:id/facturar y /desfacturar.
+            esOwnedByStore ? false : !!requiere_factura,
             id_lote,
             id_nuevoLote,
             id_nuevoLote_tostado,

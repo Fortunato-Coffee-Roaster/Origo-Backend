@@ -21,7 +21,10 @@ import { GetPedidosOrdenTuesteByFecha } from "../../domain/usecases/pedido/get-p
 import { DuplicateLoteUseCase } from '../../domain/usecases/lote/lote/duplicar-lote';
 import { InventarioProductoRepository } from '../../domain/repository/inventario-producto.repository';
 import { LoteTostadoRepository } from '../../domain/repository/loteTostado.repository';
-import { SetPedidoFacturado } from '../../domain/usecases/pedido/set-facturado';
+import { FacturarPedido } from '../../domain/usecases/pedido/facturar-pedido';
+import { DesfacturarPedido } from '../../domain/usecases/pedido/desfacturar-pedido';
+import { SetRequiereFactura } from '../../domain/usecases/pedido/set-requiere-factura';
+import { FacturarPedidoDto } from '../../domain/dtos/pedido/facturar';
 import { InventarioLoteRepository } from '../../domain/repository/inventario-lote.repository';
 import { InventarioLoteTostadoRepository } from '../../domain/repository/inventario-lote-tostado.repository';
 import { HistorialRepository } from '../../domain/repository/historial.repository';
@@ -206,11 +209,7 @@ export class PedidoController {
     };
 
     public getPedidosByEstado = async (req: Request, res: Response) => {
-        new GetPedidosByEstado(
-            this.pedidoRepository,
-            this.loteRepository,
-            this.userRepository
-        )
+        new GetPedidosByEstado(this.pedidoRepository)
             .execute(req.params.estado)
             .then(pedidos => res.json(pedidos))
             .catch(error => res.status(400).json({ error }));
@@ -224,10 +223,11 @@ export class PedidoController {
     };
 
     public getAllPedidos = async (req: Request, res: Response) => {
+        const facturacion = typeof req.query.facturacion === 'string' ? req.query.facturacion : undefined;
         new GetAllPedidos(this.pedidoRepository)
-            .execute()
+            .execute(facturacion)
             .then(pedidos => res.json(pedidos))
-            .catch(error => res.status(400).json({ error }));
+            .catch(error => res.status(400).json({ error: error?.message ?? String(error) }));
     };
 
 
@@ -254,19 +254,36 @@ export class PedidoController {
 
     }
 
-    public SetPedidoFacturado = async (req: Request, res: Response) => {
-        try {
-            const { id_pedido } = req.params;
+    // PUT /pedido/:id/facturar — body opcional: { numero_comprobante?, fecha_facturacion? }
+    public facturarPedido = (req: Request, res: Response) => {
+        const [error, dto] = FacturarPedidoDto.create(req.body ?? {});
+        if (error) return res.status(400).json({ error });
 
-            const pedido = await new SetPedidoFacturado(
-                this.pedidoRepository,
-                this.userRepository
-            ).execute(true, id_pedido);
+        new FacturarPedido(this.pedidoRepository, this.historialRepository)
+            .execute(req.params.id, dto!, req.user!.id_user)
+            .then(pedido => res.json(pedido))
+            .catch(error => res.status(400).json({ error: error?.message ?? String(error) }));
+    }
 
-            res.json(pedido);
-        } catch (error: any) {
-            res.status(400).json({ message: error.message });
+    // PUT /pedido/:id/desfacturar
+    public desfacturarPedido = (req: Request, res: Response) => {
+        new DesfacturarPedido(this.pedidoRepository, this.historialRepository)
+            .execute(req.params.id, req.user!.id_user)
+            .then(pedido => res.json(pedido))
+            .catch(error => res.status(400).json({ error: error?.message ?? String(error) }));
+    }
+
+    // PUT /pedido/:id/requiere-factura — body: { requiere_factura: boolean }
+    public setRequiereFactura = (req: Request, res: Response) => {
+        const { requiere_factura } = req.body ?? {};
+        if (typeof requiere_factura !== 'boolean') {
+            return res.status(400).json({ error: 'requiere_factura debe ser true o false' });
         }
+
+        new SetRequiereFactura(this.pedidoRepository, this.historialRepository)
+            .execute(req.params.id, requiere_factura, req.user!.id_user)
+            .then(pedido => res.json(pedido))
+            .catch(error => res.status(400).json({ error: error?.message ?? String(error) }));
     }
 
     public getPedidosConLote = (req: Request, res: Response) => {
