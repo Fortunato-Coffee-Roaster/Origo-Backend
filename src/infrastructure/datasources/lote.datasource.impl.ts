@@ -96,6 +96,16 @@ export class LoteDataSourceImpl implements LoteDataSource {
     return LoteEntity.fromObject(lote);
   }
 
+  // Cuenta también los eliminados: un id usado nunca se reutiliza.
+  async existeIdLote(id: string): Promise<boolean> {
+    const count = await prisma.lote.count({
+      where: {
+        id_lote: id
+      }
+    });
+    return count > 0;
+  }
+
   async getLotesByUserId(id: string, incluirEliminados: boolean = false): Promise<LoteEntity[]> {
     const user = await prisma.user.findUnique({
       where: {

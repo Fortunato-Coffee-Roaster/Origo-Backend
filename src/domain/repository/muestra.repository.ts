@@ -13,6 +13,8 @@ export abstract class MuestraRepository {
     abstract getMuestrasConInventario(incluirEliminados?: boolean): Promise<MuestraConInventarioEntity[]>;
     abstract getMuestrasOwnedByStore(incluirEliminados?: boolean): Promise<MuestraEntity[]>;
     abstract getMuestrasByUserId(id_user: string, incluirEliminados?: boolean): Promise<MuestraEntity[]>;
+    abstract getMuestraConInventarioById(id: string): Promise<MuestraConInventarioEntity | null>;
+    abstract existeIdMuestra(id: string): Promise<boolean>;
 
 
 }

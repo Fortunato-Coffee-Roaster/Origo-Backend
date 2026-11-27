@@ -41,6 +41,12 @@ export class MuestraRepositoryImpl implements MuestraRepository {
     getMuestrasByUserId(id_user: string, incluirEliminados: boolean = false): Promise<MuestraEntity[]> {
         return this.muestraDataSource.getMuestrasByUserId(id_user, incluirEliminados);
     }
+    getMuestraConInventarioById(id: string): Promise<MuestraConInventarioEntity | null> {
+        return this.muestraDataSource.getMuestraConInventarioById(id);
+    }
+    existeIdMuestra(id: string): Promise<boolean> {
+        return this.muestraDataSource.existeIdMuestra(id);
+    }
 
 
 

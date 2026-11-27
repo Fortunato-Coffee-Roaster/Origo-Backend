@@ -104,6 +104,28 @@ export class MuestraDataSourceImpl implements MuestraDataSource {
         return muestras.map(m => MuestraConInventarioEntity.fromObject(m));
     }
 
+    async getMuestraConInventarioById(id: string): Promise<MuestraConInventarioEntity | null> {
+        const muestra = await prisma.muestra.findFirst({
+            where: { id_muestra: id, eliminado: false },
+            include: {
+                ...MUESTRA_RELACIONES,
+                inventarioMuestras: {
+                    include: { almacen: true }
+                }
+            }
+        });
+        if (!muestra) return null;
+        return MuestraConInventarioEntity.fromObject(muestra);
+    }
+
+    // Cuenta también las eliminadas: un id usado nunca se reutiliza.
+    async existeIdMuestra(id: string): Promise<boolean> {
+        const count = await prisma.muestra.count({
+            where: { id_muestra: id }
+        });
+        return count > 0;
+    }
+
     async getMuestrasOwnedByStore(incluirEliminados: boolean = false): Promise<MuestraEntity[]> {
         const muestras = await prisma.muestra.findMany({
             include: MUESTRA_RELACIONES,

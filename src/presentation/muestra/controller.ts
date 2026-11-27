@@ -17,6 +17,9 @@ import { InventarioMuestraRepository } from "../../domain/repository/inventario-
 import { GetMuestrasOwnedByStore } from "../../domain/usecases/muestra/get-muestras-owned-by-store";
 import { GetMuestrasByUserId } from "../../domain/usecases/muestra/get-muestras-user";
 import { TipoUser } from "../../enums/tipo-user.enum";
+import { AlmacenRepository } from "../../domain/repository/almacen.repository";
+import { MovimientoAlmacenRepository } from "../../domain/repository/movimiento-almacen.repository";
+import { GetMuestraConInventarioById } from "../../domain/usecases/muestra/get-muestra-inventario-id";
 
 export class MuestraController {
 
@@ -27,7 +30,8 @@ export class MuestraController {
     private readonly inventarioMuestraRepository: InventarioMuestraRepository,
     private readonly origenRepository: OrigenRepository,
     private readonly proveedorRepository: ProveedorRepository,
-
+    private readonly almacenRepository: AlmacenRepository,
+    private readonly movimientoAlmacenRepository: MovimientoAlmacenRepository,
   ) { }
 
   public createMuestra = (req: Request, res: Response) => {
@@ -78,12 +82,20 @@ export class MuestraController {
       return res.status(400).json({ error });
     }
 
-    new CreateMuestra(this.muestraRepository, this.userRepository, this.origenRepository, this.proveedorRepository)
-      .execute(createMuestraDto!)
+    const id_almacen = req.body.id_almacen as string | undefined;
+    if (!id_almacen) {
+      return res.status(400).json({ error: 'El almacén (id_almacen) es requerido' });
+    }
+
+    new CreateMuestra(
+      this.muestraRepository, this.userRepository, this.origenRepository, this.proveedorRepository,
+      this.almacenRepository, this.inventarioMuestraRepository, this.movimientoAlmacenRepository, this.historialRepository,
+    )
+      .execute(createMuestraDto!, id_almacen, req.user.id_user)
       .then((muestra) => {
         res.json(muestra);
       })
-      .catch((error) => res.status(400).json({ error }));
+      .catch((error) => res.status(400).json({ error: error?.message ?? String(error) }));
   };
 
   public updateMuestra = (req: Request, res: Response) => {
@@ -92,13 +104,12 @@ export class MuestraController {
     if (error) {
       return res.status(400).json({ error });
     }
-    const muestra_before = this.muestraRepository.getMuestraById(id_muestra);
     new UpdateMuestra(this.muestraRepository, this.origenRepository, this.proveedorRepository)
       .execute(id_muestra, updateMuestraDto!)
       .then((muestra) => {
         res.json(muestra);
       })
-      .catch(error => res.status(400).json({ error }));
+      .catch(error => res.status(400).json({ error: error?.message ?? String(error) }));
 
 
   }
@@ -135,6 +146,14 @@ export class MuestraController {
       .then(muestra => res.json(muestra))
       .catch(error => res.status(400).json({ error }));
 
+  }
+
+  // GET /muestra/inventario/:id — una muestra con su stock por almacén
+  public getMuestraConInventarioById = (req: Request, res: Response) => {
+    new GetMuestraConInventarioById(this.muestraRepository)
+      .execute(req.params.id)
+      .then(muestra => res.json(muestra))
+      .catch(error => res.status(400).json({ error: error?.message ?? String(error) }));
   }
 
   public getMuestrasConInventario = (req: Request, res: Response) => {

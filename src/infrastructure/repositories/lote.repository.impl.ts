@@ -34,6 +34,9 @@ export class LoteRepositoryImpl implements LoteRepository {
     getLotesByUserId(id: string, incluirEliminados: boolean = false): Promise<LoteEntity[]> {
         return this.datasource.getLotesByUserId(id, incluirEliminados);
     }
+    existeIdLote(id: string): Promise<boolean> {
+        return this.datasource.existeIdLote(id);
+    }
     getLotesTostados(): Promise<LoteEntity[]> {
         return this.datasource.getLotesTostados();
     }

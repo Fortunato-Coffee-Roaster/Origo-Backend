@@ -13,6 +13,7 @@ export abstract class LoteRepository {
   abstract getLotes(): Promise<LoteEntity[]>;
   abstract createLoteFromMuestra(id: string, dto: CreateLoteDto): Promise<LoteEntity>;
   abstract getLotesByUserId(id: string, incluirEliminados?: boolean): Promise<LoteEntity[]>;
+  abstract existeIdLote(id: string): Promise<boolean>;
   abstract getLotesTostados(): Promise<LoteEntity[]>;
   abstract getLotesVerdes(): Promise<LoteEntity[]>;
   abstract getUserByLote(id: string): Promise<string>;

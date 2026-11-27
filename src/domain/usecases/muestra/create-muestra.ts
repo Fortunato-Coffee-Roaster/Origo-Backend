@@ -6,9 +6,20 @@ import { UserRepository } from "../../repository/user.repository";
 import { OrigenRepository } from "../../repository/origen.repository";
 import { ProveedorRepository } from "../../repository/proveedor.repository";
 import { validarOrigenProveedor } from "../origen/validar-origen-proveedor";
+import { AlmacenRepository } from "../../repository/almacen.repository";
+import { InventarioMuestraRepository } from "../../repository/inventario-muestra.repository";
+import { MovimientoAlmacenRepository } from "../../repository/movimiento-almacen.repository";
+import { HistorialRepository } from "../../repository/historial.repository";
+import { CreateInventarioMuestraDto } from "../../dtos/inventarios/inventario-muestra/create";
+import { CreateMovimientoAlmacenDto } from "../../dtos/almacen/movimiento-almacen/create";
+import { CreateHistorialDto } from "../../dtos/historial/create";
+import { TipoMovimiento } from "../../../enums/tipo-movimiento.enum";
+import { EntidadInventario } from "../../../enums/entidad-inventario.enum";
+import { HistorialEntidad } from "../../../enums/historial-entidad.enum";
+import { HistorialAccion } from "../../../enums/historial-accion.enum";
 
 export interface CreateMuestraUseCase {
-    execute(createMuestraDto: CreateMuestraDto): Promise<MuestraEntity>;
+    execute(createMuestraDto: CreateMuestraDto, id_almacen: string, id_user_accion: string): Promise<MuestraEntity>;
 }
 
 export class CreateMuestra implements CreateMuestraUseCase {
@@ -17,9 +28,19 @@ export class CreateMuestra implements CreateMuestraUseCase {
         private readonly userRepository: UserRepository,
         private readonly origenRepository: OrigenRepository,
         private readonly proveedorRepository: ProveedorRepository,
+        private readonly almacenRepository: AlmacenRepository,
+        private readonly inventarioMuestraRepository: InventarioMuestraRepository,
+        private readonly movimientoAlmacenRepository: MovimientoAlmacenRepository,
+        private readonly historialRepository: HistorialRepository,
     ) { }
 
-    async execute(createMuestraDto: CreateMuestraDto): Promise<MuestraEntity> {
+    // Toda muestra nace con stock: crea la muestra, su InventarioMuestra (peso_g en
+    // id_almacen), el MovimientoAlmacen de ingreso y el Historial de creación.
+    async execute(createMuestraDto: CreateMuestraDto, id_almacen: string, id_user_accion: string): Promise<MuestraEntity> {
+        if (!id_almacen) throw new Error('El almacén (id_almacen) es requerido');
+        const almacen = await this.almacenRepository.getAlmacenById(id_almacen);
+        if (!almacen || almacen.activo === false) throw new Error('El almacén no existe o está inactivo');
+
         await validarOrigenProveedor(this.origenRepository, this.proveedorRepository, {
             id_origen: createMuestraDto.id_origen,
             id_proveedor: createMuestraDto.id_proveedor,
@@ -31,7 +52,43 @@ export class CreateMuestra implements CreateMuestraUseCase {
             ...createMuestraDto,
             id_muestra: id,
         });
-        return this.muestraRepository.createMuestra(dto!);
+        if (error || !dto) throw new Error(error ?? 'No se pudo construir la muestra');
+        const muestra = await this.muestraRepository.createMuestra(dto);
+
+        const [invError, invDto] = CreateInventarioMuestraDto.create({
+            id_muestra: muestra.id_muestra,
+            id_almacen,
+            peso_g: muestra.peso_g,
+        });
+        if (invError || !invDto) throw new Error(invError ?? 'No se pudo construir el inventario de la muestra');
+        await this.inventarioMuestraRepository.createInventario(invDto);
+
+        const [movError, movDto] = CreateMovimientoAlmacenDto.create({
+            tipo: TipoMovimiento.INGRESO,
+            entidad: EntidadInventario.MUESTRA,
+            id_entidad_primario: muestra.id_muestra,
+            id_almacen_destino: id_almacen,
+            cantidad: muestra.peso_g,
+            id_user: id_user_accion,
+            objeto_despues: muestra,
+            comentario: 'Ingreso inicial por creación de muestra',
+        });
+        if (movError || !movDto) throw new Error(movError ?? 'Error al construir movimiento de ingreso de muestra');
+        await this.movimientoAlmacenRepository.createMovimiento(movDto);
+
+        const [histError, histDto] = CreateHistorialDto.create({
+            entidad: HistorialEntidad.MUESTRA,
+            accion: HistorialAccion.CREATE,
+            id_entidad: muestra.id_muestra,
+            id_user: id_user_accion,
+            comentario: `Muestra creada con ${muestra.peso_g} g en almacén ${id_almacen}`,
+            objeto_antes: null,
+            objeto_despues: muestra,
+        });
+        if (histError || !histDto) throw new Error(histError ?? 'No se pudo construir el historial');
+        await this.historialRepository.createHistorial(histDto);
+
+        return muestra;
     }
 
     generarId = async (dto: CreateMuestraDto): Promise<string> => {
@@ -88,9 +145,21 @@ export class CreateMuestra implements CreateMuestraUseCase {
             const inicialNombreUser = partesNombre[0]?.charAt(0).toUpperCase() || '';
             const inicialApellidoUser = partesNombre[1]?.charAt(0).toUpperCase() || '';
 
-            idGenerado = `${inicialNombreUser}${inicialApellidoUser}-${idGenerado}`;
+            return this.asegurarIdUnico(letra =>
+                `${inicialNombreUser}${inicialApellidoUser}${letra}-${idGenerado}`
+            );
         }
 
-        return idGenerado;
+        return this.asegurarIdUnico(letra => `${idGenerado}${letra}`);
+    }
+
+    // Igual que en CreateLote: "cantidad + 1" puede repetir un id ya usado. Si existe,
+    // se prueba añadiendo una letra: '', A, B ... Z.
+    private async asegurarIdUnico(construir: (letra: string) => string): Promise<string> {
+        for (const letra of ['', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']) {
+            const id = construir(letra);
+            if (!(await this.muestraRepository.existeIdMuestra(id))) return id;
+        }
+        throw new Error('No se pudo generar un id único para la muestra');
     }
 }

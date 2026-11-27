@@ -15,6 +15,7 @@ export abstract class LoteDataSource {
   abstract getLotesVerdes(): Promise<LoteEntity[]>;
   abstract createLoteFromMuestra(id: string, dto: CreateLoteDto): Promise<LoteEntity>;
   abstract getLotesByUserId(id: string, incluirEliminados?: boolean): Promise<LoteEntity[]>;
+  abstract existeIdLote(id: string): Promise<boolean>;
   abstract getUserByLote(id: string): Promise<string>;
   abstract getLotesConInventario(incluirEliminados: boolean): Promise<LoteConInventarioEntity[]>;
   abstract getLoteConInventarioById(id: string): Promise<LoteConInventarioEntity | null>;

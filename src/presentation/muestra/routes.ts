@@ -14,6 +14,10 @@ import { HistorialRepositoryImpl } from "../../infrastructure/repositories/histo
 import { HistorialDataSourceImpl } from "../../infrastructure/datasources/historial.datasource.impl";
 import { InventarioMuestraRepositoryImpl } from "../../infrastructure/repositories/inventario-muestra.repository.impl";
 import { checkPermission } from "../../infrastructure/middlewares/permission.middleware";
+import { AlmacenDataSourceImpl } from "../../infrastructure/datasources/almacen.datasource.impl";
+import { AlmacenRepositoryImpl } from "../../infrastructure/repositories/almacen.repository.impl";
+import { MovimientoAlmacenDataSourceImpl } from "../../infrastructure/datasources/movimiento-almacen.datasource.impl";
+import { MovimientoAlmacenRepositoryImpl } from "../../infrastructure/repositories/movimiento-almacen.repository.impl";
 
 
 export class MuestraRoutes {
@@ -37,6 +41,8 @@ export class MuestraRoutes {
             muestraRepository, userRepository, historialRepository, inventarioMuestraRepository,
             new OrigenRepositoryImpl(new OrigenDataSourceImpl()),
             new ProveedorRepositoryImpl(new ProveedorDataSourceImpl()),
+            new AlmacenRepositoryImpl(new AlmacenDataSourceImpl()),
+            new MovimientoAlmacenRepositoryImpl(new MovimientoAlmacenDataSourceImpl()),
         );
 
 
@@ -48,6 +54,7 @@ export class MuestraRoutes {
         router.get('/owned-by-store', authMiddleware, checkPermission('inventario.muestras.read'), muestraController.getMuestrasOwnedByStore);
         router.get('/user/:id', authMiddleware, checkPermission('inventario.muestras.read'), muestraController.getMuestrasByUserId);
         router.get('/inventario', authMiddleware, checkPermission('inventario.muestras.read'), muestraController.getMuestrasConInventario);
+        router.get('/inventario/:id', authMiddleware, checkPermission('inventario.muestras.read'), muestraController.getMuestraConInventarioById);
         router.get('/:id', authMiddleware, checkPermission('inventario.muestras.read'), muestraController.getMuestraById);
         router.get('/', authMiddleware, checkPermission('inventario.muestras.read'), muestraController.getAllMuestra);
 
