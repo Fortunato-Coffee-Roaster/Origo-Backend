@@ -12,6 +12,8 @@ import { MuestraRepositoryImpl } from "../../infrastructure/repositories/muestra
 import { MuestraAnalisisDatasourceImpl } from "../../infrastructure/datasources/muestra-analisis.datasource.impl";
 import { MuestraAnalisisRespositoryImpl } from "../../infrastructure/repositories/muestra-analisis.repository.impl";
 import { AnalisisDefectosController } from './controller';
+import { authMiddleware } from "../../infrastructure/middlewares/auth.middleware";
+import { checkPermission } from "../../infrastructure/middlewares/permission.middleware";
 
 export class AnalisisDefectosRoutes {
     static get routes(): Router {
@@ -44,10 +46,10 @@ export class AnalisisDefectosRoutes {
             MuestraAnalisisRepository
         )
 
-        router.post('/:id/:type', analisisDefectosController.createAnalisisDefectos);
-        router.get('/:id', analisisDefectosController.getAnalisisDefectosById);
-        router.put('/:id/:type', analisisDefectosController.updateAnalisisDefectos);
-        router.delete('/:id', analisisDefectosController.deleteAnalisisDefectos);
+        router.post('/:id/:type', authMiddleware, checkPermission('analisis.defectos.create'), analisisDefectosController.createAnalisisDefectos);
+        router.get('/:id', authMiddleware, checkPermission('analisis.read'), analisisDefectosController.getAnalisisDefectosById);
+        router.put('/:id/:type', authMiddleware, checkPermission('analisis.defectos.update'), analisisDefectosController.updateAnalisisDefectos);
+        router.delete('/:id', authMiddleware, checkPermission('analisis.delete'), analisisDefectosController.deleteAnalisisDefectos);
         
         return router;
     }

@@ -12,6 +12,8 @@ import { MuestraDataSourceImpl } from "../../infrastructure/datasources/muestra.
 import { MuestraRepositoryImpl } from "../../infrastructure/repositories/muestra.repository.impl";
 import { MuestraAnalisisDatasourceImpl } from "../../infrastructure/datasources/muestra-analisis.datasource.impl";
 import { MuestraAnalisisRespositoryImpl } from "../../infrastructure/repositories/muestra-analisis.repository.impl";
+import { authMiddleware } from "../../infrastructure/middlewares/auth.middleware";
+import { checkPermission } from "../../infrastructure/middlewares/permission.middleware";
 
 export class AnalisisSensorialRoutes {
 
@@ -46,11 +48,11 @@ export class AnalisisSensorialRoutes {
             MuestraAnalisisRepository
         );
 
-        router.post('/:id/:type', analisisSensorialController.createAnalisisSensorial);
-        router.get('/:id', analisisSensorialController.getAnalisisSensorialById);
-        router.put('/:id/:type', analisisSensorialController.updateAnalisisSensorial);
-        router.get('/', analisisSensorialController.getAllAnalisisSensorial);
-        router.delete('/:id', analisisSensorialController.deleteAnalisisSensorial);
+        router.post('/:id/:type', authMiddleware, checkPermission('analisis.sensorial.create'), analisisSensorialController.createAnalisisSensorial);
+        router.get('/:id', authMiddleware, checkPermission('analisis.read'), analisisSensorialController.getAnalisisSensorialById);
+        router.put('/:id/:type', authMiddleware, checkPermission('analisis.sensorial.update'), analisisSensorialController.updateAnalisisSensorial);
+        router.get('/', authMiddleware, checkPermission('analisis.read'), analisisSensorialController.getAllAnalisisSensorial);
+        router.delete('/:id', authMiddleware, checkPermission('analisis.delete'), analisisSensorialController.deleteAnalisisSensorial);
 
 
         return router;

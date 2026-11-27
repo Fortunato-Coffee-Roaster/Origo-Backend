@@ -12,6 +12,8 @@ import { MuestraRepositoryImpl } from '../../infrastructure/repositories/muestra
 import { MuestraDataSourceImpl } from '../../infrastructure/datasources/muestra.datasource.impl';
 import { MuestraAnalisisRespositoryImpl } from '../../infrastructure/repositories/muestra-analisis.repository.impl';
 import { MuestraAnalisisDatasourceImpl } from '../../infrastructure/datasources/muestra-analisis.datasource.impl';
+import { authMiddleware } from "../../infrastructure/middlewares/auth.middleware";
+import { checkPermission } from "../../infrastructure/middlewares/permission.middleware";
 
 
 export class AnalisisFisicoRoutes {
@@ -46,11 +48,11 @@ export class AnalisisFisicoRoutes {
             MuestraAnalisisRepository
         );
 
-        router.post('/:id/:type', analisisFisicoController.createAnalisisFisico);
-        router.get('/:id', analisisFisicoController.getAnalisisFisicoById);
-        router.put('/:id/:type', analisisFisicoController.updateAnalisisFisico);
-        router.get('/', analisisFisicoController.getAllAnalisisFisico);
-        router.delete('/:id', analisisFisicoController.deleteAnalisisFisico);
+        router.post('/:id/:type', authMiddleware, checkPermission('analisis.fisico.create'), analisisFisicoController.createAnalisisFisico);
+        router.get('/:id', authMiddleware, checkPermission('analisis.read'), analisisFisicoController.getAnalisisFisicoById);
+        router.put('/:id/:type', authMiddleware, checkPermission('analisis.fisico.update'), analisisFisicoController.updateAnalisisFisico);
+        router.get('/', authMiddleware, checkPermission('analisis.read'), analisisFisicoController.getAllAnalisisFisico);
+        router.delete('/:id', authMiddleware, checkPermission('analisis.delete'), analisisFisicoController.deleteAnalisisFisico);
 
         return router;
     }
