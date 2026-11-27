@@ -121,23 +121,28 @@ export class LoteRoutes {
         const verCosto = marcarPermiso("costeo.lotes-costo.read");
 
 
-        router.post('/', authMiddleware, verCosto, loteController.createLote);
-        router.post('/muestra/:id', authMiddleware, verCosto, loteController.createLoteFromMuestra);
-        router.post('/fusionar', authMiddleware, verCosto, loteController.FusionarLotes);
-        router.post('/blend', authMiddleware, verCosto, loteController.blendLotes);
-        router.put('/:id', authMiddleware, verCosto, loteController.updateLote);
-        router.delete('/:id', authMiddleware, verCosto, loteController.deleteLote);
+        const leer = [authMiddleware, checkPermission("inventario.lotes-verdes.read"), verCosto];
+        const crear = [authMiddleware, checkPermission("inventario.lotes-verdes.create"), verCosto];
+        const editar = [authMiddleware, checkPermission("inventario.lotes-verdes.update"), verCosto];
+        const eliminar = [authMiddleware, checkPermission("inventario.lotes-verdes.delete"), verCosto];
 
-        router.get('/tostados', authMiddleware, verCosto, loteController.getAllTostados);
-        router.get('/verdes', authMiddleware, verCosto, loteController.getAllVerdes);
-        router.get('/owned-by-store', authMiddleware, verCosto, loteController.getLotesOwnedByStore);
-        router.get('/roaster', authMiddleware, verCosto, loteController.getLotesRoaster);
-        router.get('/inventario', authMiddleware, verCosto, loteController.getLoteInventario);
-        router.get('/inventario/:id', authMiddleware, verCosto, loteController.getLoteInventarioById);
-        router.get('/user/:id', authMiddleware, verCosto, loteController.getLotesByUserId);
-        router.get('/byLote/:id', authMiddleware, loteController.getUserByLote);
-        router.get('/', authMiddleware, verCosto, loteController.getLotes);
-        router.get('/:id', authMiddleware, verCosto, loteController.getLoteById);
+        router.post('/', ...crear, loteController.createLote);
+        router.post('/muestra/:id', ...crear, loteController.createLoteFromMuestra);
+        router.post('/fusionar', ...crear, loteController.FusionarLotes);
+        router.post('/blend', ...crear, loteController.blendLotes);
+        router.put('/:id', ...editar, loteController.updateLote);
+        router.delete('/:id', ...eliminar, loteController.deleteLote);
+
+        router.get('/tostados', ...leer, loteController.getAllTostados);
+        router.get('/verdes', ...leer, loteController.getAllVerdes);
+        router.get('/owned-by-store', ...leer, loteController.getLotesOwnedByStore);
+        router.get('/roaster', ...leer, loteController.getLotesRoaster);
+        router.get('/inventario', ...leer, loteController.getLoteInventario);
+        router.get('/inventario/:id', ...leer, loteController.getLoteInventarioById);
+        router.get('/user/:id', ...leer, loteController.getLotesByUserId);
+        router.get('/byLote/:id', authMiddleware, checkPermission("inventario.lotes-verdes.read"), loteController.getUserByLote);
+        router.get('/', ...leer, loteController.getLotes);
+        router.get('/:id', ...leer, loteController.getLoteById);
 
 
         return router;

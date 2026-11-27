@@ -3,7 +3,7 @@ import { AuthUser } from './../../domain/usecases/user/auth-user';
 import { Request, Response } from 'express';
 import { UserRepository } from '../../domain/repository/user.repository';
 import { CreateUser } from '../../domain/usecases/user/create-user';
-import { CreateUserDto, CreateUserClienteDto, CreateUserStaffDto, CreateUserAdminDto } from '../../domain/dtos/user/create';
+import { CreateUserClienteDto, CreateUserStaffDto, CreateUserAdminDto } from '../../domain/dtos/user/create';
 import { GetUserById } from '../../domain/usecases/user/get-user';
 
 import { UpdateUser } from '../../domain/usecases/user/update-user';
@@ -18,6 +18,7 @@ import { PasswordResetTokenRepository } from '../../domain/repository/passwordRe
 import { EmailService } from '../../config/email';
 import { ForgotPassword } from '../../domain/usecases/passwordResetToken/forgotPassword';
 import { ResetPassword } from '../../domain/usecases/passwordResetToken/resetPassword';
+import { TipoUser } from '../../enums/tipo-user.enum';
 
 
 
@@ -36,19 +37,6 @@ export class UserController {
     // ⚠️ nunca res.json({ error }) con un Error: se serializa como {}
     return res.status(400).json({ error: error?.message ?? String(error) });
   };
-
-  // El body lleva `tipo` (CLIENTE, STAFF o ADMIN) y los campos de ese tipo.
-  // CreateUserDto.create devuelve el DTO que corresponde.
-  public createUser = async (req: Request, res: Response) => {
-    const [error, createUserDto] = CreateUserDto.create(req.body);
-    if (error) {
-      return res.status(400).json({ error });
-    }
-    new CreateUser(this.userRepository)
-      .execute(createUserDto!)
-      .then(user => res.json(user))
-      .catch(error => this.handleError(res, error));
-  }
 
   // Un endpoint por tipo: el body no lleva `tipo`, lo fija el DTO.
   // En CLIENTE el password es opcional (ver CreateUser).
@@ -95,23 +83,25 @@ export class UserController {
 
   // El body no lleva `tipo`: UpdateUser lo toma del usuario guardado y
   // rechaza campos que pertenezcan a la tabla de otro tipo.
-  public updateUser = async (req: Request, res: Response) => {
+  // Un handler por tipo: updateUser(TipoUser.CLIENTE) para PUT /user/cliente/:id, etc.
+  public updateUser = (tipo: TipoUser) => async (req: Request, res: Response) => {
     const user_id = req.params.id;
     const [error, updateUserDto] = UpdateUserDto.update({ ...req.body, id_user: user_id });
     if (error) {
       return res.status(400).json({ error });
     }
     new UpdateUser(this.userRepository)
-      .execute(user_id, updateUserDto!)
+      .execute(user_id, updateUserDto!, tipo)
       .then(user => res.json(user))
       .catch(error => this.handleError(res, error));
 
   }
 
-  public deleteUser = async (req: Request, res: Response) => {
+  // Un handler por tipo: deleteUser(TipoUser.CLIENTE) para DELETE /user/cliente/:id, etc.
+  public deleteUser = (tipo: TipoUser) => async (req: Request, res: Response) => {
     const user_id = req.params.id;
     new DeleteUser(this.userRepository)
-      .execute(user_id)
+      .execute(user_id, tipo)
       .then(user => res.json(user))
       .catch(error => this.handleError(res, error));
   }

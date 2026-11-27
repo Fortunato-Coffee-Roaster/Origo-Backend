@@ -105,3 +105,16 @@ export const marcarPermiso = (permissionCode: string) => {
     }
   };
 };
+
+// Como checkPermission, pero deja pasar sin permiso si req.params[param] es el
+// propio usuario de la sesión (p. ej. un STAFF editando su perfil).
+// Úsalo después de authMiddleware.
+export const checkPermissionOrSelf = (permissionCode: string, param: string = 'id') => {
+  const check = checkPermission(permissionCode);
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (req.user && req.params[param] === req.user.id_user) {
+      return next();
+    }
+    return check(req, res, next);
+  };
+};

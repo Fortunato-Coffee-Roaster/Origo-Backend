@@ -3,7 +3,8 @@ import { UserController } from "./controller";
 import { UserDataSourceImpl } from "../../infrastructure/datasources/user.datasource.impl";
 import { UserRepositoryImpl } from "../../infrastructure/repositories/user.repository.impl";
 import { authMiddleware } from "../../infrastructure/middlewares/auth.middleware";
-import { checkPermission } from "../../infrastructure/middlewares/permission.middleware";
+import { checkPermission, checkPermissionOrSelf } from "../../infrastructure/middlewares/permission.middleware";
+import { TipoUser } from "../../enums/tipo-user.enum";
 import { PasswordResetTokenDataSourceImpl } from "../../infrastructure/datasources/passwordResetToken.datasource.impl";
 import { PasswordResetTokenRepositoryImpl } from "../../infrastructure/repositories/passwordResetToken.repository.impl";
 import { EmailService } from "../../config/email";
@@ -41,13 +42,18 @@ export class UserRoutes {
 
         // CRUD
         router.get('/', authMiddleware, userController.getAllUsers);
-        router.post('/', authMiddleware, userController.createUser);
         router.post('/cliente', authMiddleware, checkPermission('usuarios.clientes.create'), userController.createUserCliente);
         router.post('/staff', authMiddleware, checkPermission('usuarios.internos.create'), userController.createUserStaff);
         router.post('/admin', authMiddleware, checkPermission('usuarios.internos.create'), userController.createUserAdmin);
-        router.put('/:id_user/role/:id_rol', authMiddleware, userController.AssignRoleToUser);
-        router.put('/:id', authMiddleware, userController.updateUser);
-        router.delete('/:id', authMiddleware, userController.deleteUser);
+        router.put('/:id_user/role/:id_rol', authMiddleware, checkPermission('usuarios.roles.config'), userController.AssignRoleToUser);
+
+        // Editar y eliminar: un endpoint por tipo. STAFF y ADMIN pueden editarse a sí mismos sin permiso.
+        router.put('/cliente/:id', authMiddleware, checkPermission('usuarios.clientes.update'), userController.updateUser(TipoUser.CLIENTE));
+        router.put('/staff/:id', authMiddleware, checkPermissionOrSelf('usuarios.internos.update'), userController.updateUser(TipoUser.STAFF));
+        router.put('/admin/:id', authMiddleware, checkPermissionOrSelf('usuarios.internos.update'), userController.updateUser(TipoUser.ADMIN));
+        router.delete('/cliente/:id', authMiddleware, checkPermission('usuarios.clientes.delete'), userController.deleteUser(TipoUser.CLIENTE));
+        router.delete('/staff/:id', authMiddleware, checkPermission('usuarios.internos.delete'), userController.deleteUser(TipoUser.STAFF));
+        router.delete('/admin/:id', authMiddleware, checkPermission('usuarios.internos.delete'), userController.deleteUser(TipoUser.ADMIN));
 
         // ⚠️ SIEMPRE AL FINAL
         router.get('/:id', authMiddleware, userController.getUserById);
