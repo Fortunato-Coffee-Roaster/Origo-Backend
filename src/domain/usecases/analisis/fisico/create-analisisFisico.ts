@@ -13,10 +13,12 @@ import { MuestraAnalisisRepository } from "../../../repository/muestra-analisis.
 import { MuestraRepository } from "../../../repository/muestra.repository";
 import { UpdateMuestra } from "../../muestra/update-muestra";
 import { UpdateMuestraDto } from "../../../dtos/muestra/update";
+import { HistorialRepository } from "../../../repository/historial.repository";
+import { RecalcularCompletadoMuestra } from "../../muestra/recalcular-completado-muestra";
 
 
 export interface CreateAnalisisFisicoUseCase {
-    execute(createAnalisisFisicoDto: CreateAnalisisFisicoDto,id:string,type:string): Promise<AnalisisFisicoEntity>;
+    execute(createAnalisisFisicoDto: CreateAnalisisFisicoDto,id:string,type:string, id_user: string): Promise<AnalisisFisicoEntity>;
 }
 
 export class CreateAnalisisFisico implements CreateAnalisisFisicoUseCase {
@@ -26,14 +28,20 @@ export class CreateAnalisisFisico implements CreateAnalisisFisicoUseCase {
         private readonly analisisRepository: AnalisisRepository,
         private readonly loteAnalisisRepository: LoteAnalisisRepository,
         private readonly muestraAnalisisRepository: MuestraAnalisisRepository,
-        private readonly muestraRepository: MuestraRepository
+        private readonly muestraRepository: MuestraRepository,
+        private readonly historialRepository: HistorialRepository,
     ){}
 
-    async execute(createAnalisisFisicoDto: CreateAnalisisFisicoDto,id:string, type:string): Promise<AnalisisFisicoEntity> {
+
+    async execute(createAnalisisFisicoDto: CreateAnalisisFisicoDto,id:string, type:string, id_user: string): Promise<AnalisisFisicoEntity> {
         if (type === 'lote') {
             return this.analisisxlote(createAnalisisFisicoDto, id);
         } else if (type === 'muestra') {
-            return this.analisisxmuestra(createAnalisisFisicoDto, id);
+            const resultado = await this.analisisxmuestra(createAnalisisFisicoDto, id);
+            // completado de la muestra = su reporte actual tiene los 3 análisis
+            await new RecalcularCompletadoMuestra(this.muestraRepository, this.analisisRepository, this.historialRepository)
+                .execute(id, id_user);
+            return resultado;
         } else {
             throw new Error(`Tipo de análisis no soportado: ${type}`);
         }

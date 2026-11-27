@@ -26,6 +26,8 @@ export class MuestraEntity {
         public proveedor?: ProveedorResumen | null,
         public anio_cosecha?: number,
         public altura?: number,
+        public fecha_completado?: Date | null,
+        public completado_por_id?: string | null,
     ) { }
 
     public static fromObject(obj: { [key: string]: any }): MuestraEntity {
@@ -49,6 +51,8 @@ export class MuestraEntity {
             proveedor,
             anio_cosecha,
             altura,
+            fecha_completado,
+            completado_por_id,
         } = obj;
 
         if (peso_g === undefined || peso_g === null) throw new Error('peso_g property is required');
@@ -78,8 +82,18 @@ export class MuestraEntity {
             proveedor ? { id_proveedor: proveedor.id_proveedor, nombre: proveedor.nombre } : null,
             toOptionalNumber(anio_cosecha),
             toOptionalNumber(altura),
+            fecha_completado ? new Date(fecha_completado) : null,
+            completado_por_id ?? null,
         );
     }
+}
+
+// Qué análisis tiene el reporte actual de la muestra.
+export interface EstadoAnalisisMuestra {
+    fisico: boolean;
+    sensorial: boolean;
+    defectos: boolean;
+    completados: number;
 }
 
 export class MuestraConInventarioEntity {
@@ -104,6 +118,9 @@ export class MuestraConInventarioEntity {
         public proveedor?: ProveedorResumen | null,
         public anio_cosecha?: number,
         public altura?: number,
+        public fecha_completado?: Date | null,
+        public completado_por_id?: string | null,
+        public estado_analisis?: EstadoAnalisisMuestra,
     ) { }
 
     public static fromObject(obj: { [key: string]: any }): MuestraConInventarioEntity {
@@ -133,6 +150,17 @@ export class MuestraConInventarioEntity {
             muestra.proveedor,
             muestra.anio_cosecha,
             muestra.altura,
+            muestra.fecha_completado,
+            muestra.completado_por_id,
+            MuestraConInventarioEntity.estadoAnalisis(obj.analisis),
         );
+    }
+
+    // obj.analisis = reporte actual (con los ids de sus análisis) o null.
+    private static estadoAnalisis(analisis: any): EstadoAnalisisMuestra {
+        const fisico = !!analisis?.analisisFisico_id;
+        const sensorial = !!analisis?.analisisSensorial_id;
+        const defectos = !!analisis?.analisisDefectos_id;
+        return { fisico, sensorial, defectos, completados: [fisico, sensorial, defectos].filter(Boolean).length };
     }
 }

@@ -35,6 +35,7 @@ model User {
   pedidosCreados            Pedido[]                   @relation("PedidoCreadoPor")
   pedidosCompletados        Pedido[]                   @relation("PedidoCompletadoPor")
   pedidosFacturados         Pedido[]                   @relation("PedidoFacturadoPor")
+  muestrasCompletadas       Muestra[]                  @relation("MuestraCompletadoPor")
   paquetesCreados           Paquete[]                  @relation("PaqueteCreadoPor")
   paquetesPreparados        Paquete[]                  @relation("PaquetePreparadoPor")
   enviosRegistrados         Envio[]                    @relation("EnvioRegistradoPor")
@@ -207,9 +208,12 @@ model Muestra {
   eliminado          Boolean             @default(false)
   nombre_muestra     String?
   completado         Boolean             @default(false)
+  fecha_completado   DateTime?
+  completado_por_id  String?
   inventarioMuestras InventarioMuestra[]
   analisis           Analisis?           @relation(fields: [id_analisis], references: [id_analisis])
   user               UserCliente?        @relation(fields: [id_user], references: [id_user])
+  completadoPor      User?               @relation("MuestraCompletadoPor", fields: [completado_por_id], references: [id_user])
   muestrasHistoricas Muestra_Analisis[]
   origen             Origen?             @relation(fields: [id_origen], references: [id_origen])
   proveedor          Proveedor?          @relation(fields: [id_proveedor], references: [id_proveedor])

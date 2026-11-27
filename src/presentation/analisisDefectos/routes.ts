@@ -14,6 +14,8 @@ import { MuestraAnalisisRespositoryImpl } from "../../infrastructure/repositorie
 import { AnalisisDefectosController } from './controller';
 import { authMiddleware } from "../../infrastructure/middlewares/auth.middleware";
 import { checkPermission } from "../../infrastructure/middlewares/permission.middleware";
+import { HistorialDataSourceImpl } from "../../infrastructure/datasources/historial.datasource.impl";
+import { HistorialRepositoryImpl } from "../../infrastructure/repositories/historial.repository.impl";
 
 export class AnalisisDefectosRoutes {
     static get routes(): Router {
@@ -43,7 +45,8 @@ export class AnalisisDefectosRoutes {
             MuestraRepository,
             AnalisisRepository,
             LoteAnalisisRepository,
-            MuestraAnalisisRepository
+            MuestraAnalisisRepository,
+            new HistorialRepositoryImpl(new HistorialDataSourceImpl()),
         )
 
         router.post('/:id/:type', authMiddleware, checkPermission('analisis.defectos.create'), analisisDefectosController.createAnalisisDefectos);

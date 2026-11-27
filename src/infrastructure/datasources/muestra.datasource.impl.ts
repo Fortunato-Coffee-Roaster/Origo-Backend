@@ -1,3 +1,4 @@
+import { DatosCompletadoMuestra } from "../../domain/repository/muestra.repository";
 import { MuestraDataSource } from "../../domain/datasources/muestra.datasource";
 import { MuestraConInventarioEntity, MuestraEntity } from "../../domain/entities/muestra.entity";
 import { prisma } from "../../data/postgres";
@@ -8,6 +9,11 @@ import { CreateMuestraDto } from "../../domain/dtos/muestra/create";
 const MUESTRA_RELACIONES = {
     origen: true,
     proveedor: { select: { id_proveedor: true, nombre: true } },
+} as const;
+
+// Ids de los análisis del reporte actual, para calcular estado_analisis.
+const MUESTRA_ESTADO_ANALISIS = {
+    analisis: { select: { analisisFisico_id: true, analisisSensorial_id: true, analisisDefectos_id: true } },
 } as const;
 
 
@@ -73,18 +79,13 @@ export class MuestraDataSourceImpl implements MuestraDataSource {
         return muestras.map(muestra => MuestraEntity.fromObject(muestra));
     }
 
-    async completeMuestra(id: string): Promise<MuestraEntity> {
-        const muestra = await this.getMuestraById(id);
-        const completedMuestra = await prisma.muestra.update({
+    async updateCompletado(id: string, datos: DatosCompletadoMuestra): Promise<MuestraEntity> {
+        const muestra = await prisma.muestra.update({
             include: MUESTRA_RELACIONES,
-            where: {
-                id_muestra: id
-            },
-            data: {
-                completado: true
-            }
+            where: { id_muestra: id },
+            data: datos,
         });
-        return MuestraEntity.fromObject(completedMuestra);
+        return MuestraEntity.fromObject(muestra);
     }
 
     async getMuestrasConInventario(incluirEliminados: boolean = false): Promise<MuestraConInventarioEntity[]> {
@@ -95,6 +96,7 @@ export class MuestraDataSourceImpl implements MuestraDataSource {
             },
             include: {
                 ...MUESTRA_RELACIONES,
+                ...MUESTRA_ESTADO_ANALISIS,
                 inventarioMuestras: {
                     include: { almacen: true }
                 }
@@ -109,6 +111,7 @@ export class MuestraDataSourceImpl implements MuestraDataSource {
             where: { id_muestra: id, eliminado: false },
             include: {
                 ...MUESTRA_RELACIONES,
+                ...MUESTRA_ESTADO_ANALISIS,
                 inventarioMuestras: {
                     include: { almacen: true }
                 }

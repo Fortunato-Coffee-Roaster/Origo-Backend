@@ -14,10 +14,12 @@ import { LoteRepository } from "../../../repository/lote.repository";
 import { MuestraAnalisisRepository } from "../../../repository/muestra-analisis.repository";
 import { MuestraRepository } from "../../../repository/muestra.repository";
 import { CreateAnalisis } from "../analisis/create-analisis";
+import { HistorialRepository } from "../../../repository/historial.repository";
+import { RecalcularCompletadoMuestra } from "../../muestra/recalcular-completado-muestra";
 
 
 export interface CreateAnalisisDefectosUsecase {
-    execute(id:string,dto: CreateAnalisisDefectosDto,type:string): Promise<AnalisisDefectosEntity>;
+    execute(id:string,dto: CreateAnalisisDefectosDto,type:string, id_user: string): Promise<AnalisisDefectosEntity>;
 }
 
 export class CreateAnalisisDefectos implements CreateAnalisisDefectosUsecase {
@@ -28,14 +30,19 @@ export class CreateAnalisisDefectos implements CreateAnalisisDefectosUsecase {
         private readonly loteAnalisisRepository: LoteAnalisisRepository,
         private readonly muestraAnalisisRepository: MuestraAnalisisRepository,
         private readonly muestraRepository: MuestraRepository,
+        private readonly historialRepository: HistorialRepository,
 
     ) { }
 
-    async execute(id:string,dto: CreateAnalisisDefectosDto,type:string): Promise<AnalisisDefectosEntity> {
+    async execute(id:string,dto: CreateAnalisisDefectosDto,type:string, id_user: string): Promise<AnalisisDefectosEntity> {
         if (type.toLowerCase() === 'lote') {
             return this.analisisxlote(dto, id);
         } else if (type.toLowerCase() === 'muestra') {
-            return this.analisisxmuestra(dto, id);
+            const resultado = await this.analisisxmuestra(dto, id);
+            // completado de la muestra = su reporte actual tiene los 3 análisis
+            await new RecalcularCompletadoMuestra(this.muestraRepository, this.analisisRepository, this.historialRepository)
+                .execute(id, id_user);
+            return resultado;
         } else {
             throw new Error(`Tipo de análisis no soportado: ${type}`);
         }

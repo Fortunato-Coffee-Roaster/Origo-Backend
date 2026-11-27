@@ -1,4 +1,4 @@
-import { MuestraRepository } from '../../domain/repository/muestra.repository';
+import { DatosCompletadoMuestra, MuestraRepository } from '../../domain/repository/muestra.repository';
 import { MuestraDataSource } from '../../domain/datasources/muestra.datasource';
 import { CreateMuestraDto } from '../../domain/dtos/muestra/create';
 import { UpdateMuestraDto } from '../../domain/dtos/muestra/update';
@@ -27,8 +27,8 @@ export class MuestraRepositoryImpl implements MuestraRepository {
     getAllMuestras(): Promise<MuestraEntity[]> {
         return this.muestraDataSource.getAllMuestras();
     }
-    completeMuestra(id: string): Promise<MuestraEntity> {
-        return this.muestraDataSource.completeMuestra(id);
+    updateCompletado(id: string, datos: DatosCompletadoMuestra): Promise<MuestraEntity> {
+        return this.muestraDataSource.updateCompletado(id, datos);
     }
     getMuestrasConInventario(incluirEliminados: boolean = false): Promise<MuestraConInventarioEntity[]> {
         return this.muestraDataSource.getMuestrasConInventario(incluirEliminados);

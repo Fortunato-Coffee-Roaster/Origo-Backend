@@ -14,6 +14,7 @@ import { AnalisisRepository } from "../../domain/repository/analisis.repository"
 import { LoteAnalisisRepository } from "../../domain/repository/lote-analisis.repository";
 import { MuestraRepository } from "../../domain/repository/muestra.repository";
 import { MuestraAnalisisRepository } from "../../domain/repository/muestra-analisis.repository";
+import { HistorialRepository } from "../../domain/repository/historial.repository";
 
 export class AnalisisSensorialController {
 
@@ -24,7 +25,8 @@ export class AnalisisSensorialController {
         private readonly AnalisisRepository: AnalisisRepository,
         private readonly LoteAnalisisRepository: LoteAnalisisRepository,
         private readonly muestraRepository: MuestraRepository,
-        private readonly muestraAnalisisRepository: MuestraAnalisisRepository
+        private readonly muestraAnalisisRepository: MuestraAnalisisRepository,
+        private readonly historialRepository: HistorialRepository,
     ){}
 
     public createAnalisisSensorial = async (req: Request, res: Response) => {
@@ -41,11 +43,12 @@ export class AnalisisSensorialController {
             this.AnalisisRepository,
             this.LoteAnalisisRepository,
             this.muestraRepository,
-            this.muestraAnalisisRepository
+            this.muestraAnalisisRepository,
+            this.historialRepository,
             )
-            .execute(createAnalisisSensorialDTO!, id_lote, type)
+            .execute(createAnalisisSensorialDTO!, id_lote, type, req.user!.id_user)
             .then( analisisSensorial => res.json(analisisSensorial))
-            .catch( error => res.status(400).json({ error }));
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
     } ;
 
 

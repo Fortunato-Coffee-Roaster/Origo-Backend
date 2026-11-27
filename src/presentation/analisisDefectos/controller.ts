@@ -11,6 +11,7 @@ import { UpdateAnalisisDefectosDto } from "../../domain/dtos/analisis/defectos/u
 import { UpdateAnalisisDefectos } from "../../domain/usecases/analisis/defectos/update-analisisDefectos";
 import { MuestraRepository } from "../../domain/repository/muestra.repository";
 import { DeleteAnalisisDefectos } from "../../domain/usecases/analisis/defectos/delete-analisisDefectos";
+import { HistorialRepository } from "../../domain/repository/historial.repository";
 
 export class AnalisisDefectosController {
 
@@ -21,6 +22,7 @@ export class AnalisisDefectosController {
         private readonly analisisRepository: AnalisisRepository,
         private readonly loteAnalisisRepository: LoteAnalisisRepository,
         private readonly muestraAnalisisRepository: MuestraAnalisisRepository,
+        private readonly historialRepository: HistorialRepository,
     ) { }
 
     public createAnalisisDefectos = async (req: Request, res: Response) => {
@@ -36,12 +38,13 @@ export class AnalisisDefectosController {
             this.analisisRepository,
             this.loteAnalisisRepository,
             this.muestraAnalisisRepository,
-            this.muestraRepository 
+            this.muestraRepository,
+            this.historialRepository,
 
         )
-            .execute(id_lote,createAnalisisDefectosDto!,type)
+            .execute(id_lote,createAnalisisDefectosDto!,type, req.user!.id_user)
             .then(analisisDefectos => res.json(analisisDefectos))
-            .catch(error => res.status(400).json({ error }));
+            .catch(error => res.status(400).json({ error: error?.message ?? String(error) }));
     }
     public getAnalisisDefectosById = async (req: Request, res: Response) => { 
         const id = req.params.id;

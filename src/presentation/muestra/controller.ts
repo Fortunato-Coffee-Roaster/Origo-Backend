@@ -20,6 +20,7 @@ import { TipoUser } from "../../enums/tipo-user.enum";
 import { AlmacenRepository } from "../../domain/repository/almacen.repository";
 import { MovimientoAlmacenRepository } from "../../domain/repository/movimiento-almacen.repository";
 import { GetMuestraConInventarioById } from "../../domain/usecases/muestra/get-muestra-inventario-id";
+import { CompleteMuestra } from "../../domain/usecases/muestra/complete-muestra";
 
 export class MuestraController {
 
@@ -114,13 +115,22 @@ export class MuestraController {
 
   }
 
+  // PATCH /muestra/complete/:id — body opcional { completado?: boolean } (por defecto true)
   public completeMuestra = (req: Request, res: Response) => {
+    if (!req.user?.id_user) {
+      return res.status(401).json({ error: 'Usuario no autenticado' });
+    }
+    const completado = req.body?.completado ?? true;
+    if (typeof completado !== 'boolean') {
+      return res.status(400).json({ error: 'completado debe ser true o false' });
+    }
     const id_muestra = req.params.id;
-    this.muestraRepository.completeMuestra(id_muestra)
+    new CompleteMuestra(this.muestraRepository, this.historialRepository)
+      .execute(id_muestra, completado, req.user.id_user)
       .then((muestra) => {
         res.json(muestra);
       })
-      .catch(error => res.status(400).json({ error }));
+      .catch(error => res.status(400).json({ error: error?.message ?? String(error) }));
   }
 
   public deleteMuestra = (req: Request, res: Response) => {
@@ -130,7 +140,7 @@ export class MuestraController {
       .then((muestra) => {
         res.json(muestra);
       })
-      .catch(error => res.status(400).json({ error }));
+      .catch(error => res.status(400).json({ error: error?.message ?? String(error) }));
   }
 
   public getAllMuestra = (req: Request, res: Response) => {

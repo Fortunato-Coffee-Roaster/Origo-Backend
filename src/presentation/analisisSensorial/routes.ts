@@ -14,6 +14,8 @@ import { MuestraAnalisisDatasourceImpl } from "../../infrastructure/datasources/
 import { MuestraAnalisisRespositoryImpl } from "../../infrastructure/repositories/muestra-analisis.repository.impl";
 import { authMiddleware } from "../../infrastructure/middlewares/auth.middleware";
 import { checkPermission } from "../../infrastructure/middlewares/permission.middleware";
+import { HistorialDataSourceImpl } from "../../infrastructure/datasources/historial.datasource.impl";
+import { HistorialRepositoryImpl } from "../../infrastructure/repositories/historial.repository.impl";
 
 export class AnalisisSensorialRoutes {
 
@@ -45,7 +47,8 @@ export class AnalisisSensorialRoutes {
             AnalisisRepository,
             LoteAnalisisRepository,
             MuestraRepository,
-            MuestraAnalisisRepository
+            MuestraAnalisisRepository,
+            new HistorialRepositoryImpl(new HistorialDataSourceImpl()),
         );
 
         router.post('/:id/:type', authMiddleware, checkPermission('analisis.sensorial.create'), analisisSensorialController.createAnalisisSensorial);

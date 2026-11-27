@@ -13,6 +13,7 @@ import { AnalisisRepository } from "../../domain/repository/analisis.repository"
 import { LoteAnalisisRepository } from "../../domain/repository/lote-analisis.repository";
 import { MuestraAnalisisRepository } from "../../domain/repository/muestra-analisis.repository";
 import { MuestraRepository } from "../../domain/repository/muestra.repository";
+import { HistorialRepository } from "../../domain/repository/historial.repository";
 
 export class AnalisisFisicoController {
 
@@ -22,7 +23,8 @@ export class AnalisisFisicoController {
         private readonly AnalisisRepository: AnalisisRepository,
         private readonly LoteAnalisisRepository: LoteAnalisisRepository,
         private readonly muestraRepository: MuestraRepository,
-        private readonly muestraAnalisisRepository: MuestraAnalisisRepository
+        private readonly muestraAnalisisRepository: MuestraAnalisisRepository,
+        private readonly historialRepository: HistorialRepository,
     ){}
 
 
@@ -41,10 +43,11 @@ export class AnalisisFisicoController {
             this.LoteAnalisisRepository,
             this.muestraAnalisisRepository,
             this.muestraRepository,
+            this.historialRepository,
         )
-            .execute(createAnalisisFisicoDto!, id_lote, type)
+            .execute(createAnalisisFisicoDto!, id_lote, type, req.user!.id_user)
             .then( analisisFisico => res.json(analisisFisico))
-            .catch( error => res.status(400).json({ error }));
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
     };
    
     public getAnalisisFisicoById = async (req: Request, res: Response) => {

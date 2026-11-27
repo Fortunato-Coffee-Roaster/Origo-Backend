@@ -14,6 +14,8 @@ import { MuestraAnalisisRespositoryImpl } from '../../infrastructure/repositorie
 import { MuestraAnalisisDatasourceImpl } from '../../infrastructure/datasources/muestra-analisis.datasource.impl';
 import { authMiddleware } from "../../infrastructure/middlewares/auth.middleware";
 import { checkPermission } from "../../infrastructure/middlewares/permission.middleware";
+import { HistorialDataSourceImpl } from "../../infrastructure/datasources/historial.datasource.impl";
+import { HistorialRepositoryImpl } from "../../infrastructure/repositories/historial.repository.impl";
 
 
 export class AnalisisFisicoRoutes {
@@ -45,7 +47,8 @@ export class AnalisisFisicoRoutes {
             AnalisisRepository,
             LoteAnalisisRepository,
             MuestraRepository,
-            MuestraAnalisisRepository
+            MuestraAnalisisRepository,
+            new HistorialRepositoryImpl(new HistorialDataSourceImpl()),
         );
 
         router.post('/:id/:type', authMiddleware, checkPermission('analisis.fisico.create'), analisisFisicoController.createAnalisisFisico);
