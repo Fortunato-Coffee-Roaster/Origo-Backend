@@ -63,13 +63,15 @@ export  class AnalisisDataSourceImpl implements AnalisisDataSource {
                 id_lote: id_lote
             },
         });
-        if (!lote) throw new Error("Lote not found");
+        if (!lote) throw new Error("Lote no encontrado");
+        // Sin reporte: null (antes se enviaba id_analisis null a Prisma).
+        if (!lote.id_analisis) return null;
         const analisis = await prisma.analisis.findUnique({
             where:{
-                id_analisis: lote.id_analisis!
+                id_analisis: lote.id_analisis
             }
         });
-        if (!analisis) throw new Error("El lote no tiene analisis");
+        if (!analisis) return null;
         return AnalisisEntity.fromObject(analisis);
     }
 

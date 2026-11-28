@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { Molienda } from "@prisma/client";
 import { prisma } from "../../data/postgres";
 import { InventarioProductoDataSource } from "../../domain/datasources/inventario-producto.datasource";
@@ -32,8 +33,8 @@ export class InventarioProductoDataSourceImpl implements InventarioProductoDataS
     return InventarioProductoEntity.fromObject(inv);
   }
 
-  async updateInventario(id: string, dto: UpdateInventarioProductoDto): Promise<InventarioProductoEntity> {
-    const updated = await prisma.inventarioProducto.update({
+  async updateInventario(id: string, dto: UpdateInventarioProductoDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<InventarioProductoEntity> {
+    const updated = await tx.inventarioProducto.update({
       where: { id_inventario: id },
       data: dto.values
     });

@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../data/postgres";
 import { InventarioLoteTostadoDataSource } from "../../domain/datasources/inventario-lote-tostado.datasource";
 import { CreateInventarioLoteTostadoDto } from "../../domain/dtos/inventarios/inventario-lote-tostado/create";
@@ -24,10 +25,9 @@ export class InventarioLoteTostadoDataSourceImpl
 
   async updateInventario(
     id_inventario: string,
-    dto: UpdateInventarioLoteTostadoDto
-  ): Promise<InventarioLoteTostadoEntity> {
+    dto: UpdateInventarioLoteTostadoDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<InventarioLoteTostadoEntity> {
 
-    const inventario = await prisma.inventarioLoteTostado.update({
+    const inventario = await tx.inventarioLoteTostado.update({
       where: { id_inventario },
       data: dto.values,
     });
@@ -63,8 +63,8 @@ export class InventarioLoteTostadoDataSourceImpl
     return inventarios.map(InventarioLoteTostadoEntity.fromObject);
   }
 
-  async getByLote(id_lote_tostado: string): Promise<InventarioLoteTostadoEntity[]> {
-    const inventarios = await prisma.inventarioLoteTostado.findMany({
+  async getByLote(id_lote_tostado: string, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<InventarioLoteTostadoEntity[]> {
+    const inventarios = await tx.inventarioLoteTostado.findMany({
       where: { id_lote_tostado },
       orderBy: { fecha_registro: 'asc' },
     });

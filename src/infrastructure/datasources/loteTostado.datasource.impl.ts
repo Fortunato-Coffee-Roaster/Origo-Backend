@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../data/postgres";
 import { LoteTostadoDataSource } from "../../domain/datasources/loteTostado.datasource";
 import { CreateLoteTostadoDto } from "../../domain/dtos/lotes/lote-tostado/create";
@@ -34,9 +35,9 @@ export class LoteTostadoDataSourceImpl implements LoteTostadoDataSource {
         });
         return LoteTostadoEntity.fromObject(updateLote);
     }
-    async deleteLoteTostado(id: string): Promise<LoteTostadoEntity> {
+    async deleteLoteTostado(id: string, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<LoteTostadoEntity> {
         const lote = await this.getLoteTostadoById(id);
-        const deleteLote = await prisma.loteTostado.update({
+        const deleteLote = await tx.loteTostado.update({
             where: {
                 id_lote_tostado: id
             },

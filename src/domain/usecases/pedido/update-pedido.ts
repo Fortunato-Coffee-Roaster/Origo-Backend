@@ -49,6 +49,10 @@ export class UpdatePedido implements UpdatePedidoUseCase {
     const pedido = await this.pedidoRepository.getPedidoById(id_pedido);
     if (!pedido || pedido.eliminado) throw new Error('El pedido no existe o fue eliminado');
     if (pedido.estado_pedido === 'Completado') throw new Error('No se puede modificar un pedido completado');
+    // El lote origen de un pedido no se cambia: para usar otro lote se crea un pedido nuevo.
+    if (updateDto.id_lote !== undefined && updateDto.id_lote !== pedido.id_lote) {
+      throw new Error('No se puede cambiar el lote de un pedido: crea un pedido nuevo');
+    }
 
     if (updateDto.requiere_factura !== undefined) {
       if (pedido.owned_by_store && updateDto.requiere_factura) throw new Error('Un pedido de la tienda no se factura');
@@ -85,7 +89,7 @@ export class UpdatePedido implements UpdatePedidoUseCase {
     const idAlmacen = dto.id_almacen ?? pedido.id_almacen;
     if (!idAlmacen) throw new Error('El pedido no tiene almacén');
 
-    const idLote = dto.id_lote ?? pedido.id_lote;
+    const idLote = pedido.id_lote;
     if (!idLote) throw new Error('El pedido no tiene lote');
 
     const inventario = await this.inventarioLoteRepository.getByLoteAndAlmacen(idLote, idAlmacen);
@@ -105,7 +109,7 @@ export class UpdatePedido implements UpdatePedidoUseCase {
     const idAlmacen = dto.id_almacen ?? pedido.id_almacen;
     if (!idAlmacen) throw new Error('El pedido no tiene almacén');
 
-    const idLote = dto.id_lote ?? pedido.id_lote;
+    const idLote = pedido.id_lote;
     if (!idLote) throw new Error('El pedido no tiene lote');
 
     const inventario = await this.inventarioLoteRepository.getByLoteAndAlmacen(idLote, idAlmacen);
@@ -123,16 +127,15 @@ export class UpdatePedido implements UpdatePedidoUseCase {
   }
 
   // Edita una orden de tueste sin borrar y recrear sus tuestes (#21):
-  // - Los batches completados no se tocan: no se pueden quitar ni cambiar de peso,
-  //   y si hay alguno no se puede cambiar el lote.
-  // - Los pendientes que siguen se actualizan (peso, fecha, tostadora, cliente y,
-  //   si cambia el lote, lote + densidad/humedad); conservan su id_tueste.
+  // - Los batches completados no se tocan: no se pueden quitar ni cambiar de peso.
+  // - Los pendientes que siguen se actualizan (peso, fecha, tostadora y cliente);
+  //   conservan su id_tueste. El lote no cambia (ver execute).
   // - Los batches que faltan se crean con el num_batch siguiente; los pendientes
   //   que sobran se borran (salvo que tengan un balón de gas registrado).
   // - Si llega pesos_g, la cantidad del pedido debe ser la suma de los pesos.
   // Todo (pedido, tuestes e historial) en una transacción.
   async editarOrdenTueste(pedido: PedidoEntity, dto: UpdatePedidoDto, id_user?: string): Promise<PedidoEntity> {
-    const idLote = dto.id_lote ?? pedido.id_lote;
+    const idLote = pedido.id_lote;
     if (!idLote) throw new Error('Lote original no encontrado');
 
     const lote = await this.loteRepository.getLoteById(idLote);
@@ -161,11 +164,6 @@ export class UpdatePedido implements UpdatePedidoUseCase {
     const tuestes = (await this.tuesteRepository.getTostadosByPedido(pedido.id_pedido))
       .sort((a, b) => a.num_batch - b.num_batch);
     const completados = tuestes.filter(t => t.estado_tueste === 'Completado');
-
-    const cambiaLote = idLote !== pedido.id_lote;
-    if (cambiaLote && completados.length > 0) {
-      throw new Error('No se puede cambiar el lote: la orden tiene batches completados');
-    }
 
     // Pesos objetivo: los enviados o, si no llegan, los actuales.
     let pesos: number[] = dto.pesos_g ?? tuestes.map(t => t.peso_entrada_g);
@@ -211,7 +209,6 @@ export class UpdatePedido implements UpdatePedidoUseCase {
       if (dto.fecha_tueste) datos.fecha_tueste = dto.fecha_tueste;
       if (dto.tostadora) datos.tostadora = dto.tostadora;
       if (dto.id_user) datos.id_cliente = dto.id_user;
-      if (cambiaLote) Object.assign(datos, { id_lote: idLote, densidad, humedad });
       if (Object.keys(datos).length > 0) actualizar.push({ tueste, datos });
     }
 

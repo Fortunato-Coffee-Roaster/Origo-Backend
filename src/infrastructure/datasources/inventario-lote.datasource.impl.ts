@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../data/postgres";
 import { InventarioLoteDataSource } from "../../domain/datasources/inventario-lote.datasource";
 import { CreateInventarioLoteDto } from "../../domain/dtos/inventarios/inventario-lote/create";
@@ -19,10 +20,9 @@ export class InventarioLoteDataSourceImpl implements InventarioLoteDataSource {
 
   async updateInventario(
     id_inventario: string,
-    dto: UpdateInventarioLoteDto
-  ): Promise<InventarioLoteEntity> {
+    dto: UpdateInventarioLoteDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<InventarioLoteEntity> {
 
-    const inventario = await prisma.inventarioLote.update({
+    const inventario = await tx.inventarioLote.update({
       where: { id_inventario },
       data: dto.values,
     });
@@ -58,8 +58,8 @@ export class InventarioLoteDataSourceImpl implements InventarioLoteDataSource {
     return inventarios.map(InventarioLoteEntity.fromObject);
   }
 
-  async getByLote(id_lote: string): Promise<InventarioLoteEntity[]> {
-    const inventarios = await prisma.inventarioLote.findMany({
+  async getByLote(id_lote: string, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<InventarioLoteEntity[]> {
+    const inventarios = await tx.inventarioLote.findMany({
       where: { id_lote },
       orderBy: { fecha_registro: 'asc' },
     });

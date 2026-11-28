@@ -54,7 +54,7 @@ export class AnalisisFisicoController {
         new GetAnalisisFisico(this.analisisFisicoRepository)
             .execute(req.params.id)
             .then( analisisFisico => res.json(analisisFisico))
-            .catch( error => res.status(400).json({ error})) ;
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) })) ;
     };
 
     public updateAnalisisFisico = async (req: Request, res: Response) => {
@@ -73,7 +73,7 @@ export class AnalisisFisicoController {
         )
             .execute(id_lote,createAnalisisFisicoDto!, type)
             .then( analisisFisico => res.json(analisisFisico))
-            .catch( error => res.status(400).json({ error }
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }
             ));
             
     };

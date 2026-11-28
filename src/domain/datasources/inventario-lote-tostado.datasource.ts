@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { CreateInventarioLoteTostadoDto } from '../dtos/inventarios/inventario-lote-tostado/create';
 import { UpdateInventarioLoteTostadoDto } from '../dtos/inventarios/inventario-lote-tostado/update';
 import { InventarioLoteTostadoEntity } from '../entities/inventario-lote-tostado.entity';
@@ -10,8 +11,7 @@ export abstract class InventarioLoteTostadoDataSource {
 
   abstract updateInventario(
     id_inventario: string,
-    dto: UpdateInventarioLoteTostadoDto
-  ): Promise<InventarioLoteTostadoEntity>;
+    dto: UpdateInventarioLoteTostadoDto, tx?: Prisma.TransactionClient): Promise<InventarioLoteTostadoEntity>;
 
   abstract getByLoteTostadoAndAlmacen(
     id_lote_tostado: string,
@@ -23,6 +23,5 @@ export abstract class InventarioLoteTostadoDataSource {
   ): Promise<InventarioLoteTostadoEntity[]>;
 
   abstract getByLote(
-    id_lote: string
-  ): Promise<InventarioLoteTostadoEntity[]>;
+    id_lote: string, tx?: Prisma.TransactionClient): Promise<InventarioLoteTostadoEntity[]>;
 }

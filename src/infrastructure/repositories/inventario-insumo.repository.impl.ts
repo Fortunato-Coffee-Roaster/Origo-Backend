@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { InventarioInsumoDataSource } from "../../domain/datasources/inventario-insumo.datasource";
 import { CreateInventarioInsumoDto } from "../../domain/dtos/inventarios/inventario-insumo/create";
 import { UpdateInventarioInsumoDto } from "../../domain/dtos/inventarios/inventario-insumo/update";
@@ -20,9 +21,8 @@ export class InventarioInsumoRepositoryImpl implements InventarioInsumoRepositor
 
   updateInventario(
     id_inventario: string,
-    dto: UpdateInventarioInsumoDto
-  ): Promise<InventarioInsumoEntity> {
-    return this.datasource.updateInventario(id_inventario, dto);
+    dto: UpdateInventarioInsumoDto, tx?: Prisma.TransactionClient): Promise<InventarioInsumoEntity> {
+    return this.datasource.updateInventario(id_inventario, dto, tx);
   }
 
   getByInsumoAndAlmacen(

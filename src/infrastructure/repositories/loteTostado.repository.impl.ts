@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { LoteTostadoDataSource } from "../../domain/datasources/loteTostado.datasource";
 import { CreateLoteTostadoDto } from "../../domain/dtos/lotes/lote-tostado/create";
 import { UpdateLoteTostadoDto } from "../../domain/dtos/lotes/lote-tostado/update";
@@ -21,8 +22,8 @@ export class LoteTostadoRepositoryImpl implements LoteTostadoRepository {
     updateLoteTostado(id: string, updateLoteTostadoDto: UpdateLoteTostadoDto): Promise<LoteTostadoEntity> {
         return this.datasource.updateLoteTostado(id, updateLoteTostadoDto);
     }
-    deleteLoteTostado(id: string): Promise<LoteTostadoEntity> {
-        return this.datasource.deleteLoteTostado(id);
+    deleteLoteTostado(id: string, tx?: Prisma.TransactionClient): Promise<LoteTostadoEntity> {
+        return this.datasource.deleteLoteTostado(id, tx);
     }
     getLoteTostados(): Promise<LoteTostadoEntity[]> {
         return this.datasource.getLoteTostados();

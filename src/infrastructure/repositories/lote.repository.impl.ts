@@ -26,8 +26,8 @@ export class LoteRepositoryImpl implements LoteRepository {
     reactivarLote(id: string, tx?: Prisma.TransactionClient): Promise<LoteEntity> {
         return this.datasource.reactivarLote(id, tx);
     }
-    deleteLote(id: string): Promise<LoteEntity> {
-        return this.datasource.deleteLote(id);
+    deleteLote(id: string, tx?: Prisma.TransactionClient): Promise<LoteEntity> {
+        return this.datasource.deleteLote(id, tx);
     }
     getLotes(): Promise<LoteEntity[]> {
         return this.datasource.getLotes();

@@ -56,7 +56,7 @@ export class AnalisisSensorialController {
         new GetAnalisisSensorial(this.analisisSensorialRepository)
             .execute(req.params.id)
             .then( analisisSensorial => res.json(analisisSensorial))
-            .catch( error => res.status(400).json({ error})) ;
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) })) ;
     };
 
     public updateAnalisisSensorial = async (req: Request, res: Response) => {
@@ -74,7 +74,7 @@ export class AnalisisSensorialController {
             )
             .execute(id_lote,updateAnalisisSensorialDTO!, type)
             .then( analisisSensorial => res.json(analisisSensorial))
-            .catch( error => res.status(400).json({ error }
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }
             ));
 
     };

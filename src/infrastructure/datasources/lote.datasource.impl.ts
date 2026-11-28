@@ -64,9 +64,9 @@ export class LoteDataSourceImpl implements LoteDataSource {
     return LoteEntity.fromObject(lote);
   }
 
-  async deleteLote(id: string): Promise<LoteEntity> {
+  async deleteLote(id: string, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<LoteEntity> {
     const lote = await this.getLoteById(id);
-    const deletedLote = await prisma.lote.update({
+    const deletedLote = await tx.lote.update({
       include: LOTE_RELACIONES,
       where: { id_lote: id },
       data: { eliminado: true }

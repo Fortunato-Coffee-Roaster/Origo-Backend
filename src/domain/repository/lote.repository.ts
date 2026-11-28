@@ -10,7 +10,7 @@ export abstract class LoteRepository {
   abstract createLoteRapido(dto: CreateLoteRapidoDto): Promise<LoteEntity>;
   abstract getLoteById(id: string, tx?: Prisma.TransactionClient): Promise<LoteEntity | null>;
   abstract updateLote(id: string, updateLoteDto: UpdateLoteDto, tx?: Prisma.TransactionClient): Promise<LoteEntity>;
-  abstract deleteLote(id: string): Promise<LoteEntity>;
+  abstract deleteLote(id: string, tx?: Prisma.TransactionClient): Promise<LoteEntity>;
   // Quita el borrado lógico (eliminado = false). updateLote ya no reactiva.
   abstract reactivarLote(id: string, tx?: Prisma.TransactionClient): Promise<LoteEntity>;
   abstract getLotes(): Promise<LoteEntity[]>;

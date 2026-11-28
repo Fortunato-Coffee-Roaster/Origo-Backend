@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { Molienda } from "@prisma/client";
 import { InventarioProductoDataSource } from "../../domain/datasources/inventario-producto.datasource";
 import { CreateInventarioProductoDto } from "../../domain/dtos/inventarios/inventario-producto/create";
@@ -11,8 +12,8 @@ export class InventarioProductoRepositoryImpl implements InventarioProductoRepos
     createInventario(createInventarioDto: CreateInventarioProductoDto): Promise<InventarioProductoEntity> {
         return this.dataSource.createInventario(createInventarioDto);
     }
-    updateInventario(id: string, updateInventarioDto: UpdateInventarioProductoDto): Promise<InventarioProductoEntity> {
-        return this.dataSource.updateInventario(id, updateInventarioDto);
+    updateInventario(id: string, updateInventarioDto: UpdateInventarioProductoDto, tx?: Prisma.TransactionClient): Promise<InventarioProductoEntity> {
+        return this.dataSource.updateInventario(id, updateInventarioDto, tx);
     }
     getInventarioById(id: string): Promise<InventarioProductoEntity | null> {
         return this.dataSource.getInventarioById(id);

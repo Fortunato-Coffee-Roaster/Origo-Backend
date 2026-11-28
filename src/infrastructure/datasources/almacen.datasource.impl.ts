@@ -21,7 +21,8 @@ export class AlmacenDataSourceImpl implements AlmacenDataSource {
       where: { id_almacen }
     });
 
-    if (!almacen) throw new Error("Almacen not found");
+    // null como indica la firma: cada caso de uso decide su mensaje.
+    if (!almacen) return null;
 
     return AlmacenEntity.fromObject(almacen);
   }

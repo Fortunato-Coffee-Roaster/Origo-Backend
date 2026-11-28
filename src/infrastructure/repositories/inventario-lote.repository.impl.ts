@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { InventarioLoteDataSource } from "../../domain/datasources/inventario-lote.datasource";
 import { CreateInventarioLoteDto } from "../../domain/dtos/inventarios/inventario-lote/create";
 import { UpdateInventarioLoteDto } from "../../domain/dtos/inventarios/inventario-lote/update";
@@ -16,9 +17,8 @@ export class InventarioLoteRepositoryImpl implements InventarioLoteRepository {
 
   updateInventario(
     id_inventario: string,
-    dto: UpdateInventarioLoteDto
-  ): Promise<InventarioLoteEntity> {
-    return this.inventarioDatasource.updateInventario(id_inventario, dto);
+    dto: UpdateInventarioLoteDto, tx?: Prisma.TransactionClient): Promise<InventarioLoteEntity> {
+    return this.inventarioDatasource.updateInventario(id_inventario, dto, tx);
   }
 
   getByLoteAndAlmacen(
@@ -32,7 +32,7 @@ export class InventarioLoteRepositoryImpl implements InventarioLoteRepository {
     return this.inventarioDatasource.getByAlmacen(id_almacen);
   }
 
-  getByLote(id_lote: string): Promise<InventarioLoteEntity[]> {
-    return this.inventarioDatasource.getByLote(id_lote);
+  getByLote(id_lote: string, tx?: Prisma.TransactionClient): Promise<InventarioLoteEntity[]> {
+    return this.inventarioDatasource.getByLote(id_lote, tx);
   }
 }
