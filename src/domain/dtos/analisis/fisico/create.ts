@@ -20,7 +20,7 @@ export class CreateAnalisisFisicoDto {
         public readonly desarrollo                  : number,
         public readonly porcentaje_caramelizacion   : number,
         public readonly c_desarrollo                : number,
-        public readonly comentario                  : string,
+        public readonly comentario                  : string | null,
     ) {}
 
     static create(props: { [key: string]: any }): [string?, CreateAnalisisFisicoDto?] {
@@ -59,7 +59,7 @@ export class CreateAnalisisFisicoDto {
         if (superior_malla_18 === undefined) return ['El superior malla 18 es requerido', undefined];
         if (superior_malla_16 === undefined) return ['El superior malla 16 es requerido', undefined];
         if (superior_malla_14 === undefined) return ['El superior malla 14 es requerido', undefined];
-        if (menor_malla_14 === undefined) return ['El menor malla 16 es requerido', undefined];
+        if (menor_malla_14 === undefined) return ['El menor malla 14 es requerido', undefined];
         if (peso_defectos_g === undefined) return ['El peso de defectos es requerido', undefined];
    
 
@@ -85,7 +85,8 @@ export class CreateAnalisisFisicoDto {
             desarrollo,
             porcentaje_caramelizacion,
             c_desarrollo,
-            comentario
+            // comentario es opcional (nullable en la BD)
+            comentario ?? null
         )];
     }
 }

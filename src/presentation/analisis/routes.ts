@@ -19,6 +19,7 @@ export class AnalisisRoutes{
         router.get('/:id', authMiddleware, checkPermission('analisis.read'), analisisController.getAnalisisById);
         router.get('/lote/:id_lote', authMiddleware, checkPermission('analisis.read'), analisisController.getAnalisisByLoteId);
         router.get('/muestra/:id_muestra', authMiddleware, checkPermission('analisis.read'), analisisController.getAnalisisByMuestraId);
+        router.get('/muestra/:id_muestra/historial', authMiddleware, checkPermission('analisis.read'), analisisController.getHistorialAnalisisMuestra);
         router.get('/', authMiddleware, checkPermission('analisis.read'), analisisController.getAllAnalisis);
         router.delete('/:id', authMiddleware, checkPermission('analisis.delete'), analisisController.deleteAnalisis);
        

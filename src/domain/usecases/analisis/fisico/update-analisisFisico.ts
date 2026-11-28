@@ -23,7 +23,7 @@ export class UpdateAnalisisFisico implements UpdateAnalisisFisicoUseCase {
         } else if (type === 'muestra') {
             return this.muestra(id, updateAnalisisFisicoDto);
         } else {
-            throw new Error('Tipo de analisis no soportado');
+            throw new Error(`Tipo de análisis no soportado: ${type} (usa lote o muestra)`);
         }
     }
 
@@ -31,17 +31,19 @@ export class UpdateAnalisisFisico implements UpdateAnalisisFisicoUseCase {
         // se consigue el lote por id 
         const lote = await this.loteRepository.getLoteById(id);
         if (!lote) {
-            throw new Error(`Lote with id ${id} not found`);
+            throw new Error('Lote no encontrado');
         }
         // se consigue el analisis del lote
         let analisis = await this.analisisRepository.getAnalisisByLoteId(id);
         if (!analisis) {
-            throw new Error(`Analisis del lote con el id ${id} no encontrado`);  
+            throw new Error('El lote no tiene reporte de análisis');  
         }
         // se consigue el analisis fisico del lote
-        const analisisFisico = await this.analisisFisicoRepository.getAnalisisFisicoById(analisis.analisisFisico_id!);
+        if (!analisis.analisisFisico_id) throw new Error('El lote no tiene análisis físico');
+
+        const analisisFisico = await this.analisisFisicoRepository.getAnalisisFisicoById(analisis.analisisFisico_id);
         if (!analisisFisico) {
-            throw new Error(`Analisis fisico del lote con el id ${id} no encontrado`);
+            throw new Error('El lote no tiene análisis físico');
         }
         // se edita el analisis fisico del lote
         return this.analisisFisicoRepository.updateAnalisisFisico(analisisFisico.id_analisis_fisico, updateAnalisisFisicoDto);
@@ -50,17 +52,19 @@ export class UpdateAnalisisFisico implements UpdateAnalisisFisicoUseCase {
         // se consigue la muestra por id 
         const muestra = await this.muestraRepository.getMuestraById(id);
         if (!muestra) {
-            throw new Error(`Muestra con id ${id} no encontrada`);
+            throw new Error('Muestra no encontrada');
         }
         // se consigue el analisis de la muestra
         let analisis = await this.analisisRepository.getAnalisisByMuestraId(id);
         if (!analisis) {
-            throw new Error(`Analisis de la muestra con el id ${id} no encontrado`);  
+            throw new Error('La muestra no tiene reporte de análisis');  
         }
         // se consigue el analisis fisico de la muestra
-        const analisisFisico = await this.analisisFisicoRepository.getAnalisisFisicoById(analisis.analisisFisico_id!);
+        if (!analisis.analisisFisico_id) throw new Error('La muestra no tiene análisis físico');
+
+        const analisisFisico = await this.analisisFisicoRepository.getAnalisisFisicoById(analisis.analisisFisico_id);
         if (!analisisFisico) {
-            throw new Error(`Analisis fisico de la muestra con el id ${id} no encontrado`);
+            throw new Error('La muestra no tiene análisis físico');
         }
         // se edita el analisis fisico de la muestra
         return this.analisisFisicoRepository.updateAnalisisFisico(analisisFisico.id_analisis_fisico, updateAnalisisFisicoDto);

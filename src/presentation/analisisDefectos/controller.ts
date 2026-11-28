@@ -42,7 +42,7 @@ export class AnalisisDefectosController {
             this.historialRepository,
 
         )
-            .execute(id_lote,createAnalisisDefectosDto!,type, req.user!.id_user)
+            .execute(id_lote,createAnalisisDefectosDto!,type, req.user!.id_user, { nuevoReporte: req.query.nuevo_reporte === 'true' })
             .then(analisisDefectos => res.json(analisisDefectos))
             .catch(error => res.status(400).json({ error: error?.message ?? String(error) }));
     }
@@ -51,7 +51,7 @@ export class AnalisisDefectosController {
         new GetAnalisisDefectos(this.analisisDefectosRepository)
             .execute(id)
             .then(analisisDefectos => res.json(analisisDefectos))
-            .catch(error => res.status(400).json({ error }));
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
     }
     public updateAnalisisDefectos = async (req: Request, res: Response) => { 
         const id = req.params.id;
@@ -68,13 +68,13 @@ export class AnalisisDefectosController {
             this.muestraRepository
         ).execute(id, updateAnalisisDefectosDto!, type)
             .then(analisisDefectos => res.json(analisisDefectos))
-            .catch(error => res.status(400).json({ error }));
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
     }
     public deleteAnalisisDefectos = async (req: Request, res: Response) => { 
         const id = req.params.id;
         new DeleteAnalisisDefectos(this.analisisDefectosRepository)
             .execute(id)
             .then(analisisDefectos => res.json(analisisDefectos))
-            .catch(error => res.status(400).json({ error }));
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
     }
 }

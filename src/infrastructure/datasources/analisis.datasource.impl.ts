@@ -2,10 +2,16 @@ import { prisma } from "../../data/postgres";
 import { AnalisisDataSource } from "../../domain/datasources/analisis.datasource";
 import { CreateAnalisisDto } from "../../domain/dtos/analisis/analisis/create";
 import { UpdateAnalisisDto } from "../../domain/dtos/analisis/analisis/update";
-import { AnalisisEntity } from "../../domain/entities/analisis.entity";
+import { AnalisisEntity, ReporteAnalisisEntity } from "../../domain/entities/analisis.entity";
 import { AnalisisFisicoEntity } from "../../domain/entities/analisisFisico.entity";
 import { AnalisisSensorialEntity } from "../../domain/entities/analisisSensorial.entity";
 
+
+const REPORTE_INCLUDE = {
+    analisisFisico: true,
+    analisisSensorial: true,
+    analisisDefectos: true,
+} as const;
 
 export  class AnalisisDataSourceImpl implements AnalisisDataSource {
     async createAnalisis(createAnalisisDto: CreateAnalisisDto): Promise<AnalisisEntity> {
@@ -21,7 +27,7 @@ export  class AnalisisDataSourceImpl implements AnalisisDataSource {
                id_analisis : id
             }
         });
-        if (!analisis) throw new Error("Analisis not found");
+        if (!analisis) throw new Error("Reporte de análisis no encontrado");
         return AnalisisEntity.fromObject(analisis);
     }
     async updateAnalisis(id: string, updateAnalisisDto: UpdateAnalisisDto): Promise<AnalisisEntity> {
@@ -72,14 +78,50 @@ export  class AnalisisDataSourceImpl implements AnalisisDataSource {
                 id_muestra: id_muestra
             },
         });
-        if (!muestra) throw new Error("Muestra not found");
+        if (!muestra) throw new Error("Muestra no encontrada");
+        // Sin reporte: null (antes se enviaba id_analisis null a Prisma).
+        if (!muestra.id_analisis) return null;
         const analisis = await prisma.analisis.findUnique({
             where:{
-                id_analisis: muestra.id_analisis!
+                id_analisis: muestra.id_analisis
             }
         });
-        if (!analisis) throw new Error("La muestra no tiene analisis");
+        if (!analisis) return null;
         return AnalisisEntity.fromObject(analisis);
+    }
+
+    // Reporte actual de la muestra con sus tres análisis incluidos; null si no tiene.
+    async getReporteActualByMuestraId(id_muestra: string): Promise<ReporteAnalisisEntity | null> {
+        const muestra = await prisma.muestra.findUnique({
+            where: { id_muestra },
+            select: { id_analisis: true },
+        });
+        if (!muestra) throw new Error("Muestra no encontrada");
+        if (!muestra.id_analisis) return null;
+        const analisis = await prisma.analisis.findUnique({
+            where: { id_analisis: muestra.id_analisis },
+            include: REPORTE_INCLUDE,
+        });
+        return analisis ? ReporteAnalisisEntity.fromObject({ ...analisis, actual: true }) : null;
+    }
+
+    // Todos los reportes de la muestra (Muestra_Analisis), del más reciente al más antiguo.
+    async getReportesByMuestraId(id_muestra: string): Promise<ReporteAnalisisEntity[]> {
+        const muestra = await prisma.muestra.findUnique({
+            where: { id_muestra },
+            select: { id_analisis: true },
+        });
+        if (!muestra) throw new Error("Muestra no encontrada");
+        const historial = await prisma.muestra_Analisis.findMany({
+            where: { id_muestra },
+            orderBy: { fecha_agregado: 'desc' },
+            include: { analisis: { include: REPORTE_INCLUDE } },
+        });
+        return historial.map(h => ReporteAnalisisEntity.fromObject({
+            ...h.analisis,
+            fecha_agregado: h.fecha_agregado,
+            actual: h.id_analisis === muestra.id_analisis,
+        }));
     }
 
     

@@ -14,7 +14,7 @@ export class AnalisisSensorialEntity {
         public taza_defecto_ligero: number,
         public tazas_defecto_rechazo: number,
         public puntaje_taza: number,
-        public comentario: string,
+        public comentario: string | null,
         public fecha_registro: Date,
         public eliminado?: boolean,
     ) {}
@@ -40,7 +40,6 @@ export class AnalisisSensorialEntity {
         if (taza_defecto_ligero === undefined) throw new Error('taza_defecto_ligero es requerido');
         if (tazas_defecto_rechazo === undefined) throw new Error('tazas_defecto_rechazo es requerido');
         if (puntaje_taza === undefined) throw new Error('puntaje_taza es requerido');
-        if (!comentario) throw new Error('comentario es requerido');
         if (!fecha_registro) throw new Error('fecha_registro es requerida');
 
         const newFechaRegistro = new Date(fecha_registro);

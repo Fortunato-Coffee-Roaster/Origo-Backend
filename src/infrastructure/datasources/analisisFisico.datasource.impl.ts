@@ -28,7 +28,7 @@ export  class AnalisisFisicoDataSourceImpl implements AnalisisFisicoDataSource {
             where: {
                 id_analisis_fisico: id
             },
-            data: updateAnalisisFisicoDto
+            data: updateAnalisisFisicoDto.values
         });
         return AnalisisFisicoEntity.fromObject(updateAnalisisFisico);
     }

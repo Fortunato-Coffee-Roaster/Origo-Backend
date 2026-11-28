@@ -1,3 +1,24 @@
+import { errorNumero, esVacio } from "../validar-campos";
+
+// Los 16 conteos de defectos: enteros >= 0, todos obligatorios.
+export const CAMPOS_DEFECTOS = [
+  'grano_negro',
+  'grano_agrio',
+  'grano_con_hongos',
+  'cereza_seca',
+  'materia_estrana',
+  'broca_severa',
+  'negro_parcial',
+  'agrio_parcial',
+  'pergamino',
+  'flotadores',
+  'inmaduro',
+  'averanado',
+  'conchas',
+  'cascara_pulpa_seca',
+  'partido_mordido_cortado',
+  'broca_leva',
+] as const;
 
 export class CreateAnalisisDefectosDto {
   constructor(
@@ -21,46 +42,33 @@ export class CreateAnalisisDefectosDto {
   ) { }
 
   static create(props: { [key: string]: any }): [string?, CreateAnalisisDefectosDto?] {
-    const {
-      grano_negro,
-      grano_agrio,
-      grano_con_hongos,
-      cereza_seca,
-      materia_estrana,
-      broca_severa,
-      negro_parcial,
-      agrio_parcial,
-      pergamino,
-      flotadores,
-      inmaduro,
-      averanado,
-      conchas,
-      cascara_pulpa_seca,
-      partido_mordido_cortado,
-      broca_leva,
-      grado
-    } = props;
+    for (const campo of CAMPOS_DEFECTOS) {
+      if (esVacio(props[campo])) return [`${campo} es requerido`, undefined];
+      const error = errorNumero(campo, props[campo], { entero: true, min: 0 });
+      if (error) return [error, undefined];
+    }
+    if (typeof props.grado !== 'string' || !props.grado.trim()) return ['grado es requerido', undefined];
 
     return [
       undefined,
       new CreateAnalisisDefectosDto(
-        grano_negro,
-        grano_agrio,
-        grano_con_hongos,
-        cereza_seca,
-        materia_estrana,
-        broca_severa,
-        negro_parcial,
-        agrio_parcial,
-        pergamino,
-        flotadores,
-        inmaduro,
-        averanado,
-        conchas,
-        cascara_pulpa_seca,
-        partido_mordido_cortado,
-        broca_leva,
-        grado
+        props.grano_negro,
+        props.grano_agrio,
+        props.grano_con_hongos,
+        props.cereza_seca,
+        props.materia_estrana,
+        props.broca_severa,
+        props.negro_parcial,
+        props.agrio_parcial,
+        props.pergamino,
+        props.flotadores,
+        props.inmaduro,
+        props.averanado,
+        props.conchas,
+        props.cascara_pulpa_seca,
+        props.partido_mordido_cortado,
+        props.broca_leva,
+        props.grado.trim(),
       ),
     ];
   }

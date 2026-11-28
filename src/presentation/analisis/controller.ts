@@ -9,6 +9,7 @@ import { DeleteAnalisis } from '../../domain/usecases/analisis/analisis/delete-a
 import { GetAllAnalisis } from '../../domain/usecases/analisis/analisis/get-all-analisis';
 import { GetAnalisisByLoteId } from '../../domain/usecases/analisis/analisis/get-analisis-by-lote';
 import { GetAnalisisByMuestraId } from '../../domain/usecases/analisis/analisis/get-analisis-by-muestra';
+import { GetHistorialAnalisisMuestra } from '../../domain/usecases/analisis/analisis/get-historial-analisis-muestra';
 
 export class AnalisisController {
 
@@ -76,7 +77,15 @@ export class AnalisisController {
         new GetAnalisisByMuestraId(this.analisisRepository)
             .execute(id_muestra)
             .then( analisis => res.json(analisis))
-            .catch( error => res.status(400).json({ error }));
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
+    }
+
+    public getHistorialAnalisisMuestra = async (req: Request, res: Response) => {
+        const id_muestra = req.params.id_muestra;
+        new GetHistorialAnalisisMuestra(this.analisisRepository)
+            .execute(id_muestra)
+            .then( reportes => res.json(reportes))
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
     }
 
 }

@@ -25,7 +25,7 @@ export class UpdateAnalisisSensorial implements UpdateAnalisisSensorialUseCase {
         } else if (type === 'muestra') {
             return this.muestra(id, updateAnalisisSensorialDTO);
         } else {
-            throw new Error('Tipo de analisis no soportado');
+            throw new Error(`Tipo de análisis no soportado: ${type} (usa lote o muestra)`);
         }
     }
 
@@ -33,17 +33,19 @@ export class UpdateAnalisisSensorial implements UpdateAnalisisSensorialUseCase {
         // se consigue el lote por id 
         const lote = await this.loteRepository.getLoteById(id);
         if (!lote) {
-            throw new Error(`Lote with id ${id} not found`);
+            throw new Error('Lote no encontrado');
         }
         // se consigue el analisis del lote
         let analisis = await this.analisisRepository.getAnalisisByLoteId(id);
         if (!analisis) {
-            throw new Error(`Analisis del lote con el id ${id} no encontrado`);  
+            throw new Error('El lote no tiene reporte de análisis');  
         }
         // se consigue el analisis sensorial del lote
-        const analisisSensorial = await this.AnalisisSensorialRepository.getAnalisisSensorialById(analisis.analisisSensorial_id!);
+        if (!analisis.analisisSensorial_id) throw new Error('El lote no tiene análisis sensorial');
+
+        const analisisSensorial = await this.AnalisisSensorialRepository.getAnalisisSensorialById(analisis.analisisSensorial_id);
         if (!analisisSensorial) {
-            throw new Error(`Analisis fisico del lote con el id ${id} no encontrado`);
+            throw new Error('El lote no tiene análisis sensorial');
         }
         // se edita el analisis sensorial del lote
         return this.AnalisisSensorialRepository.updateAnalisisSensorial(analisisSensorial.id_analisis_sensorial, updateAnalisisSensorialDTO);
@@ -53,17 +55,19 @@ export class UpdateAnalisisSensorial implements UpdateAnalisisSensorialUseCase {
         // se consigue la muestra por id 
         const muestra = await this.muestraRepository.getMuestraById(id);
         if (!muestra) {
-            throw new Error(`Muestra con id ${id} no encontrada`);
+            throw new Error('Muestra no encontrada');
         }
         // se consigue el analisis de la muestra
         let analisis = await this.analisisRepository.getAnalisisByMuestraId(id);
         if (!analisis) {
-            throw new Error(`Analisis de la muestra con el id ${id} no encontrado`);  
+            throw new Error('La muestra no tiene reporte de análisis');  
         }
         // se consigue el analisis sensorial de la muestra
-        const analisisSensorial = await this.AnalisisSensorialRepository.getAnalisisSensorialById(analisis.analisisSensorial_id!);
+        if (!analisis.analisisSensorial_id) throw new Error('La muestra no tiene análisis sensorial');
+
+        const analisisSensorial = await this.AnalisisSensorialRepository.getAnalisisSensorialById(analisis.analisisSensorial_id);
         if (!analisisSensorial) {
-            throw new Error(`Analisis fisico de la muestra con el id ${id} no encontrado`);
+            throw new Error('La muestra no tiene análisis sensorial');
         }
         // se edita el analisis sensorial de la muestra
         return this.AnalisisSensorialRepository.updateAnalisisSensorial(analisisSensorial.id_analisis_sensorial, updateAnalisisSensorialDTO);

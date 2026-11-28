@@ -26,7 +26,7 @@ export class UpdateAnalisisDefectos implements UpdateAnalisisDefectosUsecase {
         } else if (type === 'muestra') {
             return this.muestra(id, dto);
         } else {
-            throw new Error('Tipo de analisis no soportado');
+            throw new Error(`Tipo de análisis no soportado: ${type} (usa lote o muestra)`);
         }
     }
 
@@ -34,18 +34,20 @@ export class UpdateAnalisisDefectos implements UpdateAnalisisDefectosUsecase {
             // se consigue el lote por id 
             const lote = await this.loteRepository.getLoteById(id);
             if (!lote) {
-                throw new Error(`Lote with id ${id} not found`);
+                throw new Error('Lote no encontrado');
             }
             // se consigue el analisis del lote
           
             let analisis = await this.analisisRepository.getAnalisisByLoteId(id);
             if (!analisis) {
-                throw new Error(`Analisis del lote con el id ${id} no encontrado`);  
+                throw new Error('El lote no tiene reporte de análisis');  
             }
             // se consigue el analisis defectos del lote
-            const analisisDefectos = await this.analisisDefectosRepository.getAnalisisDefectosById(analisis.analisisDefectos_id!);
+            if (!analisis.analisisDefectos_id) throw new Error('El lote no tiene análisis de defectos');
+
+            const analisisDefectos = await this.analisisDefectosRepository.getAnalisisDefectosById(analisis.analisisDefectos_id);
             if (!analisisDefectos) {
-                throw new Error(`Analisis fisico del lote con el id ${id} no encontrado`);
+                throw new Error('El lote no tiene análisis de defectos');
             }
             // se edita el analisis defectos del lote
             return this.analisisDefectosRepository.updateAnalisisDefectos(analisisDefectos.id_analisis_defecto, dto);
@@ -54,17 +56,19 @@ export class UpdateAnalisisDefectos implements UpdateAnalisisDefectosUsecase {
             // se consigue la muestra por id 
             const muestra = await this.muestraRepository.getMuestraById(id);
             if (!muestra) {
-                throw new Error(`Muestra con id ${id} no encontrada`);
+                throw new Error('Muestra no encontrada');
             }
             // se consigue el analisis de la muestra
             let analisis = await this.analisisRepository.getAnalisisByMuestraId(id);
             if (!analisis) {
-                throw new Error(`Analisis de la muestra con el id ${id} no encontrado`);  
+                throw new Error('La muestra no tiene reporte de análisis');  
             }
             // se consigue el analisis defectos de la muestra
-            const analisisDefectos = await this.analisisDefectosRepository.getAnalisisDefectosById(analisis.analisisDefectos_id!);
+            if (!analisis.analisisDefectos_id) throw new Error('La muestra no tiene análisis de defectos');
+
+            const analisisDefectos = await this.analisisDefectosRepository.getAnalisisDefectosById(analisis.analisisDefectos_id);
             if (!analisisDefectos) {
-                throw new Error(`Analisis fisico de la muestra con el id ${id} no encontrado`);
+                throw new Error('La muestra no tiene análisis de defectos');
             }
             // se edita el analisis defectos de la muestra
             return this.analisisDefectosRepository.updateAnalisisDefectos(analisisDefectos.id_analisis_defecto, dto);

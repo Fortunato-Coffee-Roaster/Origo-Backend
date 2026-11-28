@@ -28,7 +28,7 @@ export class AnalisisDefectosDataSourceImpl implements AnalisisDefectosDataSourc
             where: {
                 id_analisis_defecto: id
             },
-            data: updateAnalisisDefectosDto
+            data: updateAnalisisDefectosDto.values
         })
         return AnalisisDefectosEntity.fromObject(analisis);
     }

@@ -17,8 +17,14 @@ import { UpdateAnalisisDto } from '../../../dtos/analisis/analisis/update';
 import { HistorialRepository } from "../../../repository/historial.repository";
 import { RecalcularCompletadoMuestra } from "../../muestra/recalcular-completado-muestra";
 
+// nuevoReporte: confirma abrir un reporte nuevo cuando el actual ya tiene los 3 análisis
+// (query ?nuevo_reporte=true). Sin confirmación se rechaza en vez de abrirlo en silencio.
+export interface OpcionesCrearAnalisis {
+    nuevoReporte?: boolean;
+}
+
 export interface CreateAnalisisSensorialUseCase {
-    execute(createAnalisisSensorialDTO: CreateAnalisisSensorialDTO, id: string, type: string, id_user: string): Promise<AnalisisSensorialEntity>;
+    execute(createAnalisisSensorialDTO: CreateAnalisisSensorialDTO, id: string, type: string, id_user: string, opciones?: OpcionesCrearAnalisis): Promise<AnalisisSensorialEntity>;
 }
 
 export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
@@ -33,22 +39,23 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
     ) { }
 
 
-    async execute(dto: CreateAnalisisSensorialDTO, id: string, type: string, id_user: string): Promise<AnalisisSensorialEntity> {
+    async execute(dto: CreateAnalisisSensorialDTO, id: string, type: string, id_user: string, opciones: OpcionesCrearAnalisis = {}): Promise<AnalisisSensorialEntity> {
+        const nuevoReporte = opciones.nuevoReporte === true;
         if (type.toLowerCase() === 'lote') {
-            return this.analisisxlote(dto, id);
+            return this.analisisxlote(dto, id, nuevoReporte);
         } else if (type.toLowerCase() === 'muestra') {
-            const resultado = await this.analisisxmuestra(dto, id);
+            const resultado = await this.analisisxmuestra(dto, id, nuevoReporte);
             // completado de la muestra = su reporte actual tiene los 3 análisis
             await new RecalcularCompletadoMuestra(this.muestraRepository, this.analisisRepository, this.historialRepository)
                 .execute(id, id_user);
             return resultado;
         } else {
-            throw new Error('Tipo de analisis no soportado');
+            throw new Error(`Tipo de análisis no soportado: ${type} (usa lote o muestra)`);
         }
     }
 
 
-    private async analisisxlote (createAnalisisSensorialDTO: CreateAnalisisSensorialDTO, id_lote: string){
+    private async analisisxlote (createAnalisisSensorialDTO: CreateAnalisisSensorialDTO, id_lote: string, nuevoReporte: boolean){
         // si el lote no tiene analisis
         // se crea un nuevo analisis reporte
         // se agrega el nuevo analisis reporte al historial
@@ -67,7 +74,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
         // manda error ('el analisis reporte ya tiene un analisis sensorial agregado, y no esta completo ')
         const lote = await this.loteRepository.getLoteById(id_lote);
         if (!lote) {
-            throw new Error(`Lote con id ${id_lote} no encontrado`);
+            throw new Error('Lote no encontrado');
         }
 
         if (!lote.id_analisis) {
@@ -78,7 +85,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                 analisisSensorial_id: as.id_analisis_sensorial
             });
             if (e) {
-                throw new Error(`Error creating new analisis: ${e}`);
+                throw new Error(`Error al crear el reporte de análisis: ${e}`);
             }
             const newAnalisis = await this.analisisRepository.createAnalisis(newAnalisisDto!);
             // se crea un nuevo lote analisis historial
@@ -87,7 +94,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                 id_analisis: (await newAnalisis).id_analisis
             });
             if (a) {
-                throw new Error(`Error creating new lote analisis: ${a}`);
+                throw new Error(`Error al registrar el reporte en el historial: ${a}`);
             }
             await this.loteAnalisisRepository.create(newLoteAnalisis!);
             // se actualiza el lote con el nuevo analisis
@@ -95,7 +102,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                 id_analisis: (await newAnalisis).id_analisis
             });
             if (b) {
-                throw new Error(`Error updating lote with new analisis: ${b}`);
+                throw new Error(`Error al asignar el reporte al lote: ${b}`);
             }
             await this.loteRepository.updateLote(id_lote, updateLote!);
 
@@ -106,7 +113,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
             const analisis = await this.analisisRepository.getAnalisisById(lote.id_analisis);
             console.log('analisis', analisis);
             if (!analisis) {
-                throw new Error(`Analisis with id ${lote.id_analisis} not found`);
+                throw new Error('Reporte de análisis no encontrado');
             }
             if (!analisis.analisisSensorial_id) {
                 console.log('checkpoint 1');    
@@ -119,15 +126,16 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                     analisisSensorial_id: af.id_analisis_sensorial
                 });
                 if (e) {
-                    throw new Error(`Error al crear un nuevo analisis: ${e}`);
+                    throw new Error(`Error al crear el reporte de análisis: ${e}`);
                 }
                 console.log('checkpoint 3');
                 await this.analisisRepository.updateAnalisis(analisis.id_analisis, updateAnalisisDto!);
                 return af;
             }
             else if (analisis.analisisSensorial_id) {
-                if (!analisis.analisisFisico_id || !analisis.analisisDefectos_id) throw new Error('El analisis reporte ya tiene un analisis sensorial y/o defectos agregado, y le falta completar el analisis sensorial');
+                if (!analisis.analisisFisico_id || !analisis.analisisDefectos_id) throw new Error('El reporte actual ya tiene análisis sensorial y le faltan otros análisis: complétalo antes de registrar otro');
                 //el reporte esta completo
+                if (!nuevoReporte) throw new Error('El reporte actual ya está completo: confirma con nuevo_reporte=true para abrir uno nuevo');
                 // se crea un nuevo analisis sensorial
                 const as = await this.AnalisisSensorialRepository.createAnalisisSensorial(createAnalisisSensorialDTO);
                 // se crea un nuevo analisis reporte
@@ -135,7 +143,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                     analisisSensorial_id: as.id_analisis_sensorial
                 });
                 if (e) {
-                    throw new Error(`Error al crear un nuevo analisis: ${e}`);
+                    throw new Error(`Error al crear el reporte de análisis: ${e}`);
                 }
                 const newAnalisis = await this.analisisRepository.createAnalisis(newAnalisisDto!);
                 // se crea un nuevo lote analisis historial
@@ -144,7 +152,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                     id_analisis: (await newAnalisis).id_analisis
                 });
                 if (a) {
-                    throw new Error(`Error al crear un nuevo lote analisis: ${a}`);
+                    throw new Error(`Error al registrar el reporte en el historial: ${a}`);
                 }
                 await this.loteAnalisisRepository.create(newLoteAnalisis!);
                 // se actualiza el lote con el nuevo analisis
@@ -152,17 +160,17 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                     id_analisis: (await newAnalisis).id_analisis
                 });
                 if (b) {
-                    throw new Error(`Error al actualizar el lote con el nuevo analisis: ${b}`);
+                    throw new Error(`Error al asignar el reporte al lote: ${b}`);
                 }
                 await this.loteRepository.updateLote(id_lote, updateLote!);
                 return as;
             }
             // If none of the above conditions are met, throw an error to ensure all code paths return or throw
-            throw new Error('No se pudo crear el análisis físico: condiciones no satisfechas.');
+            throw new Error('No se pudo crear el análisis sensorial: estado del reporte no reconocido');
         }
     }
 
-    private async analisisxmuestra ( createAnalisisSensorialDTO: CreateAnalisisSensorialDTO, id_lote: string ){
+    private async analisisxmuestra ( createAnalisisSensorialDTO: CreateAnalisisSensorialDTO, id_lote: string, nuevoReporte: boolean){
         // si la muestra no tiene analisis
         // se crea un nuevo analisis reporte
         // se agrega el nuevo analisis reporte al historial
@@ -181,7 +189,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
         // manda error ('el analisis reporte ya tiene un analisis sensorial agregado, y no esta completo ')
         const muestra = await this.muestraRepository.getMuestraById(id_lote);
         if (!muestra) {
-            throw new Error(`Muestra con id ${id_lote} no encontrado`);
+            throw new Error('Muestra no encontrada');
         }
         if (!muestra.id_analisis) {
             // se crea el analisis sensorial
@@ -191,7 +199,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                 analisisSensorial_id: as.id_analisis_sensorial
             });
             if (e) {
-                throw new Error(`Error creating new analisis: ${e}`);
+                throw new Error(`Error al crear el reporte de análisis: ${e}`);
             }
             const newAnalisis = await this.analisisRepository.createAnalisis(newAnalisisDto!);
             // se crea un nuevo lote analisis historial
@@ -200,7 +208,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                 id_analisis: (await newAnalisis).id_analisis
             });
             if (a) {
-                throw new Error(`Error creating new lote analisis: ${a}`);
+                throw new Error(`Error al registrar el reporte en el historial: ${a}`);
             }
             await this.muestraAnalisisRepository.create(newmuestraAnalisis!);
             // se actualiza el lote con el nuevo analisis
@@ -208,7 +216,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                 id_analisis: (await newAnalisis).id_analisis
             });
             if (b) {
-                throw new Error(`Error updating muestra with new analisis: ${b}`);
+                throw new Error(`Error al asignar el reporte a la muestra: ${b}`);
             }
             await this.muestraRepository.updateMuestra(id_lote, updateMuestra!);
 
@@ -218,7 +226,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
         else {
             const analisis = await this.analisisRepository.getAnalisisById(muestra.id_analisis);
             if (!analisis) {
-                throw new Error(`Analisis with id ${analisis} not found`);
+                throw new Error('Reporte de análisis no encontrado');
             }
             if (!analisis.analisisSensorial_id) {
                 //el reporte no esta completo
@@ -229,14 +237,15 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                     analisisSensorial_id: af.id_analisis_sensorial
                 });
                 if (e) {
-                    throw new Error(`Error al crear un nuevo analisis: ${e}`);
+                    throw new Error(`Error al crear el reporte de análisis: ${e}`);
                 }
                 await this.analisisRepository.updateAnalisis(analisis.id_analisis, updateAnalisisDto!);
                 return af;
             }
             else if (analisis.analisisSensorial_id) {
-                if (!analisis.analisisFisico_id || !analisis.analisisDefectos_id) throw new Error('El analisis reporte ya tiene un analisis sensorial y/o defectos agregado, y le falta completar el analisis sensorial');
+                if (!analisis.analisisFisico_id || !analisis.analisisDefectos_id) throw new Error('El reporte actual ya tiene análisis sensorial y le faltan otros análisis: complétalo antes de registrar otro');
                 //el reporte esta completo
+                if (!nuevoReporte) throw new Error('El reporte actual ya está completo: confirma con nuevo_reporte=true para abrir uno nuevo');
                 // se crea un nuevo analisis sensorial
                 const as = await this.AnalisisSensorialRepository.createAnalisisSensorial(createAnalisisSensorialDTO);
                 // se crea un nuevo analisis reporte
@@ -244,7 +253,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                     analisisSensorial_id: as.id_analisis_sensorial
                 });
                 if (e) {
-                    throw new Error(`Error al crear un nuevo analisis: ${e}`);
+                    throw new Error(`Error al crear el reporte de análisis: ${e}`);
                 }
                 const newAnalisis = await this.analisisRepository.createAnalisis(newAnalisisDto!);
                 // se crea un nuevo lote analisis historial
@@ -253,7 +262,7 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                     id_analisis: (await newAnalisis).id_analisis
                 });
                 if (a) {
-                    throw new Error(`Error al crear un nuevo lote analisis: ${a}`);
+                    throw new Error(`Error al registrar el reporte en el historial: ${a}`);
                 }
                 await this.muestraAnalisisRepository.create(newMuestraAnalisis!);
                 // se actualiza el lote con el nuevo analisis
@@ -261,13 +270,13 @@ export class CreateAnalisisSensorial implements CreateAnalisisSensorialUseCase {
                     id_analisis: (await newAnalisis).id_analisis
                 });
                 if (b) {
-                    throw new Error(`Error al actualizar el lote con el nuevo analisis: ${b}`);
+                    throw new Error(`Error al asignar el reporte a la muestra: ${b}`);
                 }
                 await this.muestraRepository.updateMuestra(id_lote, updateMuestra!);
                 return as;
             }
             // If none of the above conditions are met, throw an error to ensure all code paths return or throw
-            throw new Error('No se pudo crear el análisis físico: condiciones no satisfechas.');
+            throw new Error('No se pudo crear el análisis sensorial: estado del reporte no reconocido');
         }
     }
     

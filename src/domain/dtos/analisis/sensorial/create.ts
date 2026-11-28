@@ -1,4 +1,21 @@
+import { errorNumero, esVacio } from "../validar-campos";
 
+// Puntajes obligatorios (el 0 es válido).
+const PUNTAJES = [
+    'fragancia_aroma',
+    'sabor',
+    'sabor_residual',
+    'acidez',
+    'cuerpo',
+    'uniformidad',
+    'balance',
+    'taza_limpia',
+    'dulzor',
+    'puntaje_catador',
+    'taza_defecto_ligero',
+    'tazas_defecto_rechazo',
+    'puntaje_taza',
+] as const;
 
 export class CreateAnalisisSensorialDTO {
 
@@ -16,40 +33,34 @@ export class CreateAnalisisSensorialDTO {
         public readonly taza_defecto_ligero   :number,
         public readonly tazas_defecto_rechazo :number,
         public readonly puntaje_taza          :number,
-        public readonly comentario            :string,
+        public readonly comentario            :string | null,
     ){}
 
     static create(props: { [key: string]: any }): [string?, CreateAnalisisSensorialDTO?] {
-        const { 
-            fragancia_aroma, sabor, sabor_residual, acidez, cuerpo,
-            uniformidad, balance, taza_limpia, dulzor, puntaje_catador,
-            taza_defecto_ligero, tazas_defecto_rechazo, puntaje_taza,
-            comentario
-        } = props;
-
-        if (!fragancia_aroma) return ['La fragancia/aroma es requerida', undefined];
-        if (!sabor) return ['El sabor es requerido', undefined];
-        if (!sabor_residual) return ['El sabor residual es requerido', undefined];
-        if (!acidez) return ['La acidez es requerida', undefined];
-        if (!cuerpo) return ['El cuerpo es requerido', undefined];
-        if (!uniformidad) return ['La uniformidad es requerida', undefined];
-        if (!balance) return ['El balance es requerido', undefined];
-        if (!taza_limpia) return ['La taza limpia es requerida', undefined];
-        if (!dulzor) return ['El dulzor es requerido', undefined];
-        if (!puntaje_catador) return ['El puntaje del catador es requerido', undefined];
-        if (taza_defecto_ligero === undefined) return ['El taza defecto ligero es requerido', undefined];
-        if (tazas_defecto_rechazo === undefined) return ['El taza defecto rechazo es requerido', undefined];
-        if (!puntaje_taza) return ['El puntaje de la taza es requerido', undefined];
-        if (!comentario) return ['El comentario es requerido', undefined];
-   
+        for (const campo of PUNTAJES) {
+            if (esVacio(props[campo])) return [`${campo} es requerido`, undefined];
+            const error = errorNumero(campo, props[campo]);
+            if (error) return [error, undefined];
+        }
+        const comentario = esVacio(props.comentario) ? null : props.comentario;
+        if (comentario !== null && typeof comentario !== 'string') return ['comentario debe ser un texto', undefined];
 
         return [undefined, new CreateAnalisisSensorialDTO(
-            fragancia_aroma, sabor, sabor_residual, acidez, cuerpo,
-            uniformidad, balance, taza_limpia, dulzor, puntaje_catador,
-            taza_defecto_ligero, tazas_defecto_rechazo, puntaje_taza,
-            comentario
+            props.fragancia_aroma,
+            props.sabor,
+            props.sabor_residual,
+            props.acidez,
+            props.cuerpo,
+            props.uniformidad,
+            props.balance,
+            props.taza_limpia,
+            props.dulzor,
+            props.puntaje_catador,
+            props.taza_defecto_ligero,
+            props.tazas_defecto_rechazo,
+            props.puntaje_taza,
+            comentario,
         )];
-
     }
 
 }

@@ -1,16 +1,24 @@
 import { AnalisisDataSource } from "../../domain/datasources/analisis.datasource";
 import { CreateAnalisisDto } from "../../domain/dtos/analisis/analisis/create";
 import { UpdateAnalisisDto } from "../../domain/dtos/analisis/analisis/update";
-import { AnalisisEntity } from "../../domain/entities/analisis.entity";
+import { AnalisisEntity, ReporteAnalisisEntity } from "../../domain/entities/analisis.entity";
 import { AnalisisFisicoEntity } from "../../domain/entities/analisisFisico.entity";
 import { AnalisisSensorialEntity } from "../../domain/entities/analisisSensorial.entity";
 import { AnalisisRepository } from "../../domain/repository/analisis.repository";
 
 export class AnalisisRepositoryImpl implements AnalisisRepository{
-    
+
     constructor(
         private readonly analisis: AnalisisDataSource
     ){}
+
+    getReporteActualByMuestraId(id_muestra: string): Promise<ReporteAnalisisEntity | null> {
+        return this.analisis.getReporteActualByMuestraId(id_muestra);
+    }
+
+    getReportesByMuestraId(id_muestra: string): Promise<ReporteAnalisisEntity[]> {
+        return this.analisis.getReportesByMuestraId(id_muestra);
+    }
 
     createAnalisis(createAnalisisDto: CreateAnalisisDto): Promise<AnalisisEntity> {
         return this.analisis.createAnalisis(createAnalisisDto);

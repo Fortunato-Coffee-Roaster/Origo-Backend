@@ -16,7 +16,7 @@ export class AnalisisFisicoEntity {
     public superior_malla_14: number,
     public menor_malla_14: number,
     public peso_defectos_g: number,
-    public comentario: string,
+    public comentario: string | null,
     public quaquers?: number,
     public peso_muestra_tostada_g?: number,
     public desarrollo?: number,
@@ -68,7 +68,6 @@ export class AnalisisFisicoEntity {
     if (superior_malla_14 === undefined) throw new Error('superior_malla_14 es requerido');
     if (menor_malla_14 === undefined) throw new Error('menor_malla_16 es requerido');
     if (peso_defectos_g === undefined) throw new Error('peso_defectos_g es requerido');
-    if (!comentario) throw new Error('comentario es requerido');
 
     const fecha = new Date(fecha_registro);
     if (isNaN(fecha.getTime())) throw new Error('fecha_registro no es válida');

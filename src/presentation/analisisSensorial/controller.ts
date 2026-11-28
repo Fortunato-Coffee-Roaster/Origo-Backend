@@ -46,7 +46,7 @@ export class AnalisisSensorialController {
             this.muestraAnalisisRepository,
             this.historialRepository,
             )
-            .execute(createAnalisisSensorialDTO!, id_lote, type, req.user!.id_user)
+            .execute(createAnalisisSensorialDTO!, id_lote, type, req.user!.id_user, { nuevoReporte: req.query.nuevo_reporte === 'true' })
             .then( analisisSensorial => res.json(analisisSensorial))
             .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
     } ;
@@ -84,14 +84,14 @@ export class AnalisisSensorialController {
         new DeleteAnalisisSensorial(this.analisisSensorialRepository)
             .execute(id_analisis_sensorial)
             .then( analisisSensorial => res.json(analisisSensorial))
-            .catch( error => res.status(400).json({ error }));
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
     };
 
     public getAllAnalisisSensorial = async (req: Request, res: Response) => {
         new GetAllAnalisisSensorial(this.analisisSensorialRepository)
             .execute()
             .then( analisisSensorial => res.json(analisisSensorial))
-            .catch( error => res.status(400).json({ error }));
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
     };
 
 

@@ -45,7 +45,7 @@ export class AnalisisFisicoController {
             this.muestraRepository,
             this.historialRepository,
         )
-            .execute(createAnalisisFisicoDto!, id_lote, type, req.user!.id_user)
+            .execute(createAnalisisFisicoDto!, id_lote, type, req.user!.id_user, { nuevoReporte: req.query.nuevo_reporte === 'true' })
             .then( analisisFisico => res.json(analisisFisico))
             .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
     };
@@ -84,13 +84,13 @@ export class AnalisisFisicoController {
         new DeleteAnalisisFisico(this.analisisFisicoRepository)
             .execute(id_analisis_fisico)
             .then( analisisFisico => res.json(analisisFisico))
-            .catch( error => res.status(400).json({ error }));
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
     };
 
     public getAllAnalisisFisico = async (req: Request, res: Response) => {
         new GetAllAnalisisFisico(this.analisisFisicoRepository)
             .execute()
             .then( analisisFisico => res.json(analisisFisico))
-            .catch( error => res.status(400).json({ error }));
+            .catch( error => res.status(400).json({ error: error?.message ?? String(error) }));
     };
 }

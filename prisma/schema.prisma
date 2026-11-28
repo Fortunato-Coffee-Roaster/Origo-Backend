@@ -1028,7 +1028,7 @@ model AnalisisFisico {
   desarrollo                Float?
   porcentaje_caramelizacion Float?
   c_desarrollo              Float?
-  comentario                String
+  comentario                String?
   eliminado                 Boolean   @default(false)
   menor_malla_14            Float
   Analisis                  Analisis?
@@ -1073,7 +1073,7 @@ model AnalisisSensorial {
   taza_defecto_ligero   Float
   tazas_defecto_rechazo Float
   puntaje_taza          Float
-  comentario            String
+  comentario            String?
   fecha_registro        DateTime  @default(now())
   eliminado             Boolean   @default(false)
   Analisis              Analisis?
