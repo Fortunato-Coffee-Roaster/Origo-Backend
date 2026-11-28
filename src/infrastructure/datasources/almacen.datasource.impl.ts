@@ -30,6 +30,7 @@ export class AlmacenDataSourceImpl implements AlmacenDataSource {
   async updateAlmacen(id_almacen: string, updateAlmacenDto: UpdateAlmacenDto): Promise<AlmacenEntity> {
 
     const almacen = await this.getAlmacenById(id_almacen);
+    if (!almacen) throw new Error("Almacén no encontrado");
 
     const updatedAlmacen = await prisma.almacen.update({
       where: { id_almacen },
@@ -42,6 +43,7 @@ export class AlmacenDataSourceImpl implements AlmacenDataSource {
   async deleteAlmacen(id_almacen: string): Promise<AlmacenEntity> {
 
     const almacen = await this.getAlmacenById(id_almacen);
+    if (!almacen) throw new Error("Almacén no encontrado");
 
     const deletedAlmacen = await prisma.almacen.delete({
       where: { id_almacen }
