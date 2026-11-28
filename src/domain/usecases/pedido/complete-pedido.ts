@@ -194,9 +194,7 @@ export class CompletarPedido implements CompletarPedidoUseCase {
             if (!loteExistente) throw new Error("Lote existente no encontrado");
             if (loteExistente.eliminado) {
 
-                const [error, updateLoteDto] = UpdateLoteDto.update({ eliminado: false });
-                if (error) throw new Error(`Error al actualizar lote: ${error}`);
-                await this.loteRepository.updateLote(loteExistente.id_lote, updateLoteDto!);
+                await this.loteRepository.reactivarLote(loteExistente.id_lote);
 
                 await this.registrarHistorial({
                     entidad: HistorialEntidad.LOTE,
@@ -363,12 +361,7 @@ export class CompletarPedido implements CompletarPedidoUseCase {
             }
 
             if (loteExistente.eliminado) {
-                const [error, updateLoteDto] = UpdateLoteDto.update({ eliminado: false });
-                if (error) {
-                    throw new Error(`Error al actualizar lote: ${error}`);
-                }
-
-                await this.loteRepository.updateLote(loteExistente.id_lote, updateLoteDto!);
+                await this.loteRepository.reactivarLote(loteExistente.id_lote);
 
                 await this.registrarHistorial({
                     entidad: HistorialEntidad.LOTE,

@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { LoteAnalisisDatasource } from "../../domain/datasources/lote-analisis.datasource";
 import { CreateLoteAnalisisDto } from "../../domain/dtos/lote-analisis/create";
 import { LoteAnalisisEntity } from "../../domain/entities/lote-analisis";
@@ -8,8 +9,8 @@ export class LoteAnalisisRepositoryImpl implements LoteAnalisisRepository{
         private readonly loteAnalisisDatasource: LoteAnalisisDatasource
     ){}
 
-    create(data: CreateLoteAnalisisDto): Promise<LoteAnalisisEntity> {
-        return this.loteAnalisisDatasource.create(data);
+    create(data: CreateLoteAnalisisDto, tx?: Prisma.TransactionClient): Promise<LoteAnalisisEntity> {
+        return this.loteAnalisisDatasource.create(data, tx);
     }
     findByLote(id_lote: string): Promise<LoteAnalisisEntity[]> {
         return this.loteAnalisisDatasource.findByLote(id_lote);

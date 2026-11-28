@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../data/postgres";
 import { AnalisisDefectosDataSource } from "../../domain/datasources/analisisDefectos.datasource";
 import { CreateAnalisisDefectosDto } from "../../domain/dtos/analisis/defectos/create";
@@ -6,8 +7,8 @@ import { AnalisisDefectosEntity } from "../../domain/entities/analisisDefectos.e
 
 
 export class AnalisisDefectosDataSourceImpl implements AnalisisDefectosDataSource {
-    async createAnalisisDefectos(createAnalisisDefectosDto: CreateAnalisisDefectosDto): Promise<AnalisisDefectosEntity> {
-        const analisis = await prisma.analisisDefectos.create({
+    async createAnalisisDefectos(createAnalisisDefectosDto: CreateAnalisisDefectosDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<AnalisisDefectosEntity> {
+        const analisis = await tx.analisisDefectos.create({
             data: createAnalisisDefectosDto!
         })
         return AnalisisDefectosEntity.fromObject(analisis);

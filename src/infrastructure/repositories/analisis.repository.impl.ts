@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { AnalisisDataSource } from "../../domain/datasources/analisis.datasource";
 import { CreateAnalisisDto } from "../../domain/dtos/analisis/analisis/create";
 import { UpdateAnalisisDto } from "../../domain/dtos/analisis/analisis/update";
@@ -20,14 +21,14 @@ export class AnalisisRepositoryImpl implements AnalisisRepository{
         return this.analisis.getReportesByMuestraId(id_muestra);
     }
 
-    createAnalisis(createAnalisisDto: CreateAnalisisDto): Promise<AnalisisEntity> {
-        return this.analisis.createAnalisis(createAnalisisDto);
+    createAnalisis(createAnalisisDto: CreateAnalisisDto, tx?: Prisma.TransactionClient): Promise<AnalisisEntity> {
+        return this.analisis.createAnalisis(createAnalisisDto, tx);
     }
-    getAnalisisById(id_lote: string): Promise<AnalisisEntity | null> {
-        return this.analisis.getAnalisisById(id_lote);
+    getAnalisisById(id_lote: string, tx?: Prisma.TransactionClient): Promise<AnalisisEntity | null> {
+        return this.analisis.getAnalisisById(id_lote, tx);
     }
-    updateAnalisis(id: string, updateAnalisisDto: UpdateAnalisisDto): Promise<AnalisisEntity> {
-        return this.analisis.updateAnalisis(id, updateAnalisisDto);
+    updateAnalisis(id: string, updateAnalisisDto: UpdateAnalisisDto, tx?: Prisma.TransactionClient): Promise<AnalisisEntity> {
+        return this.analisis.updateAnalisis(id, updateAnalisisDto, tx);
     }
     deleteAnalisis(id: string): Promise<AnalisisEntity> {
         return this.analisis.deleteAnalisis(id);

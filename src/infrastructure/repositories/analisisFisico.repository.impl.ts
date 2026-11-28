@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { AnalisisFisicoDataSource } from "../../domain/datasources/analisisFisico.datasource";
 import { CreateAnalisisFisicoDto } from "../../domain/dtos/analisis/fisico/create";
 import { UpdateAnalisisFisicoDto } from "../../domain/dtos/analisis/fisico/update";
@@ -11,8 +12,8 @@ export class AnalisisFisicoRepositoryImpl implements AnalisisFisicoRepository {
         private readonly analisis: AnalisisFisicoDataSource
     ) {}
 
-    createAnalisisFisico(createAnalisisFisicoDTO: CreateAnalisisFisicoDto): Promise<AnalisisFisicoEntity> {
-        return this.analisis.createAnalisisFisico(createAnalisisFisicoDTO);
+    createAnalisisFisico(createAnalisisFisicoDTO: CreateAnalisisFisicoDto, tx?: Prisma.TransactionClient): Promise<AnalisisFisicoEntity> {
+        return this.analisis.createAnalisisFisico(createAnalisisFisicoDTO, tx);
     }
     getAnalisisFisicoById(id: string): Promise<AnalisisFisicoEntity | null> {
         return this.analisis.getAnalisisFisicoById(id);

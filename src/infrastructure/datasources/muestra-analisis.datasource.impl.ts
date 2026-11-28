@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { Muestra } from './../../../node_modules/.prisma/client/index.d';
 import { prisma } from "../../data/postgres";
 import { MuestraAnalisisEntity } from '../../domain/entities/muestra-analisis';
@@ -7,8 +8,8 @@ import { MuestraAnalisisDatasource } from '../../domain/datasources/muestra-anal
 
 export  class MuestraAnalisisDatasourceImpl implements MuestraAnalisisDatasource {
 
-  async create(dto: CreateMuestraAnalisisDto): Promise<MuestraAnalisisEntity> {
-    const muestraAnalisis = await prisma.muestra_Analisis.create({
+  async create(dto: CreateMuestraAnalisisDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<MuestraAnalisisEntity> {
+    const muestraAnalisis = await tx.muestra_Analisis.create({
         data: dto,
     });
     return MuestraAnalisisEntity.fromObject(muestraAnalisis);

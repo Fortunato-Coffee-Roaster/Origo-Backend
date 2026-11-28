@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { DatosFacturacionPedido } from "../../domain/repository/pedido.repository";
 
 import { PedidoConLoteEntity, PedidoEntity } from "../../domain/entities/pedido.entity";
@@ -54,9 +55,9 @@ export class PedidoDataSourceImpl implements PedidoDatasource {
         if (!pedido) return null;
         return PedidoEntity.fromObject(pedido);
     }
-    async updatePedido(id: string, updatePedidoDto: UpdatePedidoDto): Promise<PedidoEntity> {
+    async updatePedido(id: string, updatePedidoDto: UpdatePedidoDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<PedidoEntity> {
         const pedido = this.getPedidoById(id);
-        const updatedPedido = await prisma.pedido.update({
+        const updatedPedido = await tx.pedido.update({
             where: { id_pedido: id },
             data: updatePedidoDto.values
         });

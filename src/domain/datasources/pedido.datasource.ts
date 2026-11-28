@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { DatosFacturacionPedido } from "../repository/pedido.repository";
 import { GetPedidosOrdenTueste } from './../usecases/pedido/get-pedidos-tueste';
 import { CreatePedidoDto } from "../dtos/pedido/create";
@@ -7,7 +8,7 @@ import { PedidoConLoteEntity, PedidoEntity } from "../entities/pedido.entity";
 export abstract class PedidoDatasource {
     abstract createPedido(createPedidoDto: CreatePedidoDto): Promise<PedidoEntity>;
     abstract getPedidoById(id: string): Promise<PedidoEntity | null>;
-    abstract updatePedido(id: string, updatePedidoDto: UpdatePedidoDto): Promise<PedidoEntity>;
+    abstract updatePedido(id: string, updatePedidoDto: UpdatePedidoDto, tx?: Prisma.TransactionClient): Promise<PedidoEntity>;
     abstract deletePedido(id: string): Promise<PedidoEntity>;
     abstract getPedidosByEstado(estado: string): Promise<PedidoEntity[]>;
     abstract getPedidosByCliente(cliente_id: string): Promise<PedidoEntity[]>;

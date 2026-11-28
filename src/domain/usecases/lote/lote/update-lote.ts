@@ -22,6 +22,11 @@ export class UpdateLote implements UpdateLoteUseCase {
     async execute( id:string ,updateLoteDto: UpdateLoteDto): Promise<LoteEntity> {  
         
                 
+        const lote = await this.loteRepository.getLoteById(id);
+        if (!lote) throw new Error('Lote no encontrado');
+        // updateLote ya no reactiva: un lote eliminado no se edita.
+        if (lote.eliminado) throw new Error('El lote está eliminado');
+
         await validarOrigenProveedor(this.origenRepository, this.proveedorRepository, {
             id_origen: updateLoteDto.id_origen,
             id_proveedor: updateLoteDto.id_proveedor,

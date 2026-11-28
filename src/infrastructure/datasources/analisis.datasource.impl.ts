@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../data/postgres";
 import { AnalisisDataSource } from "../../domain/datasources/analisis.datasource";
 import { CreateAnalisisDto } from "../../domain/dtos/analisis/analisis/create";
@@ -14,14 +15,14 @@ const REPORTE_INCLUDE = {
 } as const;
 
 export  class AnalisisDataSourceImpl implements AnalisisDataSource {
-    async createAnalisis(createAnalisisDto: CreateAnalisisDto): Promise<AnalisisEntity> {
-        const newAnalisis = await prisma.analisis.create({
+    async createAnalisis(createAnalisisDto: CreateAnalisisDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<AnalisisEntity> {
+        const newAnalisis = await tx.analisis.create({
             data: createAnalisisDto!
         });
         return AnalisisEntity.fromObject(newAnalisis);
     }
-    async getAnalisisById(id: string): Promise<AnalisisEntity|null> {
-        const analisis = await prisma.analisis.findUnique({
+    async getAnalisisById(id: string, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<AnalisisEntity|null> {
+        const analisis = await tx.analisis.findUnique({
             where:
             {
                id_analisis : id
@@ -30,9 +31,9 @@ export  class AnalisisDataSourceImpl implements AnalisisDataSource {
         if (!analisis) throw new Error("Reporte de análisis no encontrado");
         return AnalisisEntity.fromObject(analisis);
     }
-    async updateAnalisis(id: string, updateAnalisisDto: UpdateAnalisisDto): Promise<AnalisisEntity> {
+    async updateAnalisis(id: string, updateAnalisisDto: UpdateAnalisisDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<AnalisisEntity> {
         const analisis = await this.getAnalisisById(id);
-        const updateAnalisis = await prisma.analisis.update({
+        const updateAnalisis = await tx.analisis.update({
             where: {
                 id_analisis: id
             },

@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../data/postgres";
 import { AnalisisSensorialDataSource } from "../../domain/datasources/analisisSensorial.datasource";
 import { CreateAnalisisSensorialDTO } from "../../domain/dtos/analisis/sensorial/create";
@@ -7,8 +8,8 @@ import { AnalisisSensorialEntity } from "../../domain/entities/analisisSensorial
 
 export  class AnalisisSensorialDataSourceImpl implements AnalisisSensorialDataSource {
   
-  async createAnalisisSensorial(createAnalisisSensorialDTO: CreateAnalisisSensorialDTO): Promise<AnalisisSensorialEntity> {
-    const newAnalisisSensorial = await prisma.analisisSensorial.create({
+  async createAnalisisSensorial(createAnalisisSensorialDTO: CreateAnalisisSensorialDTO, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<AnalisisSensorialEntity> {
+    const newAnalisisSensorial = await tx.analisisSensorial.create({
       data: createAnalisisSensorialDTO!
     });
     return AnalisisSensorialEntity.fromObject(newAnalisisSensorial);

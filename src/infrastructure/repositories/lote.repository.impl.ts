@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { LoteDataSource } from "../../domain/datasources/lote.datasource";
 import { CreateLoteDto } from "../../domain/dtos/lotes/lote/create";
 import { CreateLoteRapidoDto } from "../../domain/dtos/lotes/lote/create-rapido";
@@ -16,11 +17,14 @@ export class LoteRepositoryImpl implements LoteRepository {
     createLoteRapido(dto: CreateLoteRapidoDto): Promise<LoteEntity> {
         return this.datasource.createLoteRapido(dto);
     }
-    getLoteById(id: string): Promise<LoteEntity | null> {
-        return this.datasource.getLoteById(id);
+    getLoteById(id: string, tx?: Prisma.TransactionClient): Promise<LoteEntity | null> {
+        return this.datasource.getLoteById(id, tx);
     }
-    updateLote(id: string, updateLoteDto: UpdateLoteDto): Promise<LoteEntity> {
-        return this.datasource.updateLote(id, updateLoteDto);
+    updateLote(id: string, updateLoteDto: UpdateLoteDto, tx?: Prisma.TransactionClient): Promise<LoteEntity> {
+        return this.datasource.updateLote(id, updateLoteDto, tx);
+    }
+    reactivarLote(id: string, tx?: Prisma.TransactionClient): Promise<LoteEntity> {
+        return this.datasource.reactivarLote(id, tx);
     }
     deleteLote(id: string): Promise<LoteEntity> {
         return this.datasource.deleteLote(id);

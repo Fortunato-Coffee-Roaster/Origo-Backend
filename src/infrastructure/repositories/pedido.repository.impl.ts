@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { PedidoDatasource } from '../../domain/datasources/pedido.datasource';
 import { CreatePedidoDto } from '../../domain/dtos/pedido/create';
 import { UpdatePedidoDto } from '../../domain/dtos/pedido/update';
@@ -24,8 +25,8 @@ export default class PedidoRepositoryImpl implements PedidoRepository {
     getHistoricoPedidos(): Promise<PedidoEntity[]> {
         return this.pedidoDataSource.getHistoricoPedidos();
     }
-    updatePedido(id: string, updatePedidoDto: UpdatePedidoDto): Promise<PedidoEntity> {
-        return this.pedidoDataSource.updatePedido(id, updatePedidoDto);
+    updatePedido(id: string, updatePedidoDto: UpdatePedidoDto, tx?: Prisma.TransactionClient): Promise<PedidoEntity> {
+        return this.pedidoDataSource.updatePedido(id, updatePedidoDto, tx);
     }
     deletePedido(id: string): Promise<PedidoEntity> {
         return this.pedidoDataSource.deletePedido(id);

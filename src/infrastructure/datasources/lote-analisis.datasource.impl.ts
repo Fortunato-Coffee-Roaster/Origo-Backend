@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../data/postgres";
 import { LoteAnalisisDatasource } from "../../domain/datasources/lote-analisis.datasource";
 import { CreateLoteAnalisisDto } from "../../domain/dtos/lote-analisis/create";
@@ -5,8 +6,8 @@ import { LoteAnalisisEntity } from "../../domain/entities/lote-analisis";
 
 export class LoteAnalisisDataSourceImpl implements LoteAnalisisDatasource{ 
 
-    async create(dto: CreateLoteAnalisisDto): Promise<LoteAnalisisEntity> {
-        const loteAnalisis = await prisma.lote_Analisis.create({
+    async create(dto: CreateLoteAnalisisDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<LoteAnalisisEntity> {
+        const loteAnalisis = await tx.lote_Analisis.create({
             data:dto
         })
         return LoteAnalisisEntity.fromObject(loteAnalisis);

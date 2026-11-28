@@ -1,4 +1,5 @@
-import { TuesteDataSource } from "../../domain/datasources/tueste.datasource";
+import { Prisma } from "@prisma/client";
+import { DatosTuestePendiente, TuesteDataSource } from "../../domain/datasources/tueste.datasource";
 import { TuesteEntity } from "../../domain/entities/tueste.entity";
 import { CreateTuesteDto } from '../../domain/dtos/tueste/create';
 import { prisma } from "../../data/postgres";
@@ -7,8 +8,8 @@ import { CompleteTuesteDto } from '../../domain/dtos/tueste/complete';
 
 export class TuesteDataSourceImpl implements TuesteDataSource {
 
-  async createTueste(createTuesteDto: CreateTuesteDto): Promise<TuesteEntity> {
-    const newTueste = await prisma.tueste.create({
+  async createTueste(createTuesteDto: CreateTuesteDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<TuesteEntity> {
+    const newTueste = await tx.tueste.create({
       data: { ...createTuesteDto }
     });
     return TuesteEntity.fromObject(newTueste);
@@ -40,9 +41,25 @@ export class TuesteDataSourceImpl implements TuesteDataSource {
     });
     return TuesteEntity.fromObject(tuesteCompletado);
   }
-  async deleteTueste(id: string): Promise<TuesteEntity> {
+  async actualizarTuestePendiente(id: string, datos: DatosTuestePendiente, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<TuesteEntity> {
+    const tueste = await tx.tueste.update({
+      where: { id_tueste: id },
+      data: datos,
+    });
+    return TuesteEntity.fromObject(tueste);
+  }
+
+  // Un balón de gas registrado al inicio o al final del tueste.
+  async tieneBalonGas(id_tueste: string): Promise<boolean> {
+    const total = await prisma.balonGas.count({
+      where: { OR: [{ id_tueste_inicio: id_tueste }, { id_tueste_fin: id_tueste }] },
+    });
+    return total > 0;
+  }
+
+  async deleteTueste(id: string, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<TuesteEntity> {
     const tueste = this.getTuesteById(id);
-    const tuesteEliminado = await prisma.tueste.delete({
+    const tuesteEliminado = await tx.tueste.delete({
       where: { id_tueste: id }
     });
     return TuesteEntity.fromObject(tuesteEliminado);
@@ -65,8 +82,8 @@ export class TuesteDataSourceImpl implements TuesteDataSource {
     });
     return tuestes.map(TuesteEntity.fromObject);
   }
-  async getTostadosByPedido(id_pedido: string): Promise<TuesteEntity[]> {
-    const tuestes = await prisma.tueste.findMany({
+  async getTostadosByPedido(id_pedido: string, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<TuesteEntity[]> {
+    const tuestes = await tx.tueste.findMany({
       where: {
         id_pedido: id_pedido,
         eliminado: false

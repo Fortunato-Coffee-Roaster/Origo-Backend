@@ -183,10 +183,11 @@ export class PedidoController {
             this.pedidoBolsaRepository,
             this.pedidoItemRepository,
             this.inventarioGenericoRepository,
+            this.historialRepository,
         )
-            .execute(id_pedido, updatePedidoDto!)
+            .execute(id_pedido, updatePedidoDto!, req.user?.id_user)
             .then(pedido => res.json(pedido))
-            .catch(error => res.status(400).json({ error }));
+            .catch(error => res.status(400).json({ error: error?.message ?? String(error) }));
     };
 
     public deletePedido = async (req: Request, res: Response) => {

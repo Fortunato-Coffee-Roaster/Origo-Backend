@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { AnalisisDefectosDataSource } from "../../domain/datasources/analisisDefectos.datasource";
 import { CreateAnalisisDefectosDto } from "../../domain/dtos/analisis/defectos/create";
 import { UpdateAnalisisDefectosDto } from "../../domain/dtos/analisis/defectos/update";
@@ -10,8 +11,8 @@ export class AnalisisDefectosRespositoryImpl implements AnalisisDefectosResposit
         private readonly analisisDefectosDataSource: AnalisisDefectosDataSource
     ){}
 
-    createAnalisisDefectos(createAnalisisDefectosDto: CreateAnalisisDefectosDto): Promise<AnalisisDefectosEntity> {
-        return this.analisisDefectosDataSource.createAnalisisDefectos(createAnalisisDefectosDto)
+    createAnalisisDefectos(createAnalisisDefectosDto: CreateAnalisisDefectosDto, tx?: Prisma.TransactionClient): Promise<AnalisisDefectosEntity> {
+        return this.analisisDefectosDataSource.createAnalisisDefectos(createAnalisisDefectosDto, tx)
     }
     getAnalisisDefectosById(id: string): Promise<AnalisisDefectosEntity | null> {
         return this.analisisDefectosDataSource.getAnalisisDefectosById(id);

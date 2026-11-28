@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../data/postgres";
 import { LoteDataSource } from "../../domain/datasources/lote.datasource";
 import { CreateLoteDto } from '../../domain/dtos/lotes/lote/create';
@@ -32,8 +33,8 @@ export class LoteDataSourceImpl implements LoteDataSource {
     return LoteEntity.fromObject(lote);
   }
 
-  async getLoteById(id: string): Promise<LoteEntity | null> {
-    const lote = await prisma.lote.findUnique({
+  async getLoteById(id: string, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<LoteEntity | null> {
+    const lote = await tx.lote.findUnique({
       include: LOTE_RELACIONES,
       where: {
         id_lote: id
@@ -43,14 +44,24 @@ export class LoteDataSourceImpl implements LoteDataSource {
     return LoteEntity.fromObject(lote);
   }
 
-  async updateLote(id: string, updateLoteDto: UpdateLoteDto): Promise<LoteEntity> {
+  async updateLote(id: string, updateLoteDto: UpdateLoteDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<LoteEntity> {
     const lote = await this.getLoteById(id);
-    const updatedLote = await prisma.lote.update({
+    const updatedLote = await tx.lote.update({
       include: LOTE_RELACIONES,
       where: { id_lote: id },
-      data: { ...updateLoteDto.values, eliminado: false }
+      // No toca eliminado: actualizar un lote no lo reactiva (para eso, reactivarLote).
+      data: updateLoteDto.values
     });
     return LoteEntity.fromObject(updatedLote);
+  }
+
+  async reactivarLote(id: string, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<LoteEntity> {
+    const lote = await tx.lote.update({
+      include: LOTE_RELACIONES,
+      where: { id_lote: id },
+      data: { eliminado: false }
+    });
+    return LoteEntity.fromObject(lote);
   }
 
   async deleteLote(id: string): Promise<LoteEntity> {

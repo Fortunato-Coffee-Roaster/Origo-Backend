@@ -130,7 +130,7 @@ export class LoteController {
             .execute(req.params.id, updateLoteDto!)
             .then(lote => this.conCosto(req, lote))
             .then(lote => res.json(lote))
-            .catch(error => res.status(400).json({ error }));
+            .catch(error => res.status(400).json({ error: error?.message ?? String(error) }));
     }
 
     public deleteLote = (req: Request, res: Response) => {

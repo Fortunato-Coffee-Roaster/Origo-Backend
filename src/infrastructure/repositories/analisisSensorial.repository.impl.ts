@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { CreateAnalisisSensorialDTO } from "../../domain/dtos/analisis/sensorial/create";
 import { UpdateAnalisisSensorialDTO } from "../../domain/dtos/analisis/sensorial/update";
 import { AnalisisSensorialEntity } from "../../domain/entities/analisisSensorial.entity";
@@ -11,8 +12,8 @@ export class AnalisisSensorialRepositoryImpl implements AnalisisSensorialReposit
         private readonly analisis: AnalisisSensorialDataSource
     ) {}
 
-    createAnalisisSensorial(createAnalisisSensorialDTO: CreateAnalisisSensorialDTO): Promise<AnalisisSensorialEntity> {
-        return this.analisis.createAnalisisSensorial(createAnalisisSensorialDTO);
+    createAnalisisSensorial(createAnalisisSensorialDTO: CreateAnalisisSensorialDTO, tx?: Prisma.TransactionClient): Promise<AnalisisSensorialEntity> {
+        return this.analisis.createAnalisisSensorial(createAnalisisSensorialDTO, tx);
     }
     getAnalisisSensorialById(id: string): Promise<AnalisisSensorialEntity | null> {
         return this.analisis.getAnalisisSensorialById(id);

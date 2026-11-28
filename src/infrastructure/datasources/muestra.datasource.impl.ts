@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { DatosCompletadoMuestra } from "../../domain/repository/muestra.repository";
 import { MuestraDataSource } from "../../domain/datasources/muestra.datasource";
 import { MuestraConInventarioEntity, MuestraEntity } from "../../domain/entities/muestra.entity";
@@ -28,8 +29,8 @@ export class MuestraDataSourceImpl implements MuestraDataSource {
 
     }
 
-    async getMuestraById(id: string): Promise<MuestraEntity | null> {
-        const muestra = await prisma.muestra.findFirst({
+    async getMuestraById(id: string, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<MuestraEntity | null> {
+        const muestra = await tx.muestra.findFirst({
             include: MUESTRA_RELACIONES,
             where: {
                 id_muestra: id,
@@ -39,9 +40,9 @@ export class MuestraDataSourceImpl implements MuestraDataSource {
         if (!muestra) return null;
         return MuestraEntity.fromObject(muestra);
     }
-    async updateMuestra(id: string, updateMuestraDto: UpdateMuestraDto): Promise<MuestraEntity> {
+    async updateMuestra(id: string, updateMuestraDto: UpdateMuestraDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<MuestraEntity> {
         const muestra = await this.getMuestraById(id);
-        const updateMuestra = await prisma.muestra.update({
+        const updateMuestra = await tx.muestra.update({
             include: MUESTRA_RELACIONES,
             where: {
                 id_muestra: id
@@ -79,8 +80,8 @@ export class MuestraDataSourceImpl implements MuestraDataSource {
         return muestras.map(muestra => MuestraEntity.fromObject(muestra));
     }
 
-    async updateCompletado(id: string, datos: DatosCompletadoMuestra): Promise<MuestraEntity> {
-        const muestra = await prisma.muestra.update({
+    async updateCompletado(id: string, datos: DatosCompletadoMuestra, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<MuestraEntity> {
+        const muestra = await tx.muestra.update({
             include: MUESTRA_RELACIONES,
             where: { id_muestra: id },
             data: datos,

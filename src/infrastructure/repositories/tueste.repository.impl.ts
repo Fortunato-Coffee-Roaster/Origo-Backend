@@ -1,3 +1,5 @@
+import { DatosTuestePendiente } from "../../domain/datasources/tueste.datasource";
+import { Prisma } from "@prisma/client";
 import { TuesteDataSource } from '../../domain/datasources/tueste.datasource';
 import { CompleteTuesteDto } from '../../domain/dtos/tueste/complete';
 import { CreateTuesteDto } from '../../domain/dtos/tueste/create';
@@ -12,8 +14,8 @@ export class TuesteRepositoryImpl implements TuesteRepository {
         private readonly tuesteDataSource: TuesteDataSource
     ) { }
 
-    createTueste(createTuesteDto: CreateTuesteDto): Promise<TuesteEntity> {
-        return this.tuesteDataSource.createTueste(createTuesteDto);
+    createTueste(createTuesteDto: CreateTuesteDto, tx?: Prisma.TransactionClient): Promise<TuesteEntity> {
+        return this.tuesteDataSource.createTueste(createTuesteDto, tx);
     }
     getTuesteById(id: string): Promise<TuesteEntity | null> {
         return this.tuesteDataSource.getTuesteById(id);
@@ -21,8 +23,14 @@ export class TuesteRepositoryImpl implements TuesteRepository {
     updateTueste(id: string, updateTuesteDto: UpdateTuesteDto): Promise<TuesteEntity> {
         return this.tuesteDataSource.updateTueste(id, updateTuesteDto);
     }
-    deleteTueste(id: string): Promise<TuesteEntity> {
-        return this.tuesteDataSource.deleteTueste(id);
+    actualizarTuestePendiente(id: string, datos: DatosTuestePendiente, tx?: Prisma.TransactionClient): Promise<TuesteEntity> {
+        return this.tuesteDataSource.actualizarTuestePendiente(id, datos, tx);
+    }
+    tieneBalonGas(id_tueste: string): Promise<boolean> {
+        return this.tuesteDataSource.tieneBalonGas(id_tueste);
+    }
+    deleteTueste(id: string, tx?: Prisma.TransactionClient): Promise<TuesteEntity> {
+        return this.tuesteDataSource.deleteTueste(id, tx);
     }
     getTostadosByFecha(fecha: Date): Promise<TuesteEntity[]> {
         return this.tuesteDataSource.getTostadosByFecha(fecha);
@@ -30,8 +38,8 @@ export class TuesteRepositoryImpl implements TuesteRepository {
     getAllTuestes(): Promise<TuesteEntity[]> {
         return this.tuesteDataSource.getAllTuestes();
     }
-    getTostadosByPedido(id_pedido: string): Promise<TuesteEntity[]> {
-        return this.tuesteDataSource.getTostadosByPedido(id_pedido);
+    getTostadosByPedido(id_pedido: string, tx?: Prisma.TransactionClient): Promise<TuesteEntity[]> {
+        return this.tuesteDataSource.getTostadosByPedido(id_pedido, tx);
     }
     completarTueste(id: string, completeTuesteDto: CompleteTuesteDto): Promise<TuesteEntity> {
         return this.tuesteDataSource.completarTueste(id, completeTuesteDto);

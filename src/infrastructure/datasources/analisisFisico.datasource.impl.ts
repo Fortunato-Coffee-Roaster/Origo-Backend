@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../../data/postgres";
 import { AnalisisFisicoDataSource } from "../../domain/datasources/analisisFisico.datasource";
 import { CreateAnalisisFisicoDto } from "../../domain/dtos/analisis/fisico/create";
@@ -6,8 +7,8 @@ import { AnalisisFisicoEntity } from "../../domain/entities/analisisFisico.entit
 
 
 export  class AnalisisFisicoDataSourceImpl implements AnalisisFisicoDataSource {
-    async createAnalisisFisico(createAnalisisFisicoDto: CreateAnalisisFisicoDto): Promise<AnalisisFisicoEntity> {
-        const newAnalisisFisico = await prisma.analisisFisico.create({
+    async createAnalisisFisico(createAnalisisFisicoDto: CreateAnalisisFisicoDto, tx: Prisma.TransactionClient | typeof prisma = prisma): Promise<AnalisisFisicoEntity> {
+        const newAnalisisFisico = await tx.analisisFisico.create({
             data: createAnalisisFisicoDto!
         });
         return AnalisisFisicoEntity.fromObject(newAnalisisFisico);

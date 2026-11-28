@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { create } from 'domain';
 import { CreateLoteDto } from "../dtos/lotes/lote/create";
 import { LoteConInventarioEntity, LoteEntity } from "../entities/lote.entity";
@@ -7,9 +8,11 @@ import { CreateLoteRapidoDto } from '../dtos/lotes/lote/create-rapido';
 export abstract class LoteDataSource {
   abstract createLote(createLoteDto: CreateLoteDto): Promise<LoteEntity>;
   abstract createLoteRapido(dto: CreateLoteRapidoDto): Promise<LoteEntity>;
-  abstract getLoteById(id: string): Promise<LoteEntity | null>;
-  abstract updateLote(id: string, updateLoteDto: UpdateLoteDto): Promise<LoteEntity>;
+  abstract getLoteById(id: string, tx?: Prisma.TransactionClient): Promise<LoteEntity | null>;
+  abstract updateLote(id: string, updateLoteDto: UpdateLoteDto, tx?: Prisma.TransactionClient): Promise<LoteEntity>;
   abstract deleteLote(id: string): Promise<LoteEntity>;
+  // Quita el borrado lógico (eliminado = false). updateLote ya no reactiva.
+  abstract reactivarLote(id: string, tx?: Prisma.TransactionClient): Promise<LoteEntity>;
   abstract getLotes(): Promise<LoteEntity[]>;
   abstract getLotesTostados(): Promise<LoteEntity[]>;
   abstract getLotesVerdes(): Promise<LoteEntity[]>;
